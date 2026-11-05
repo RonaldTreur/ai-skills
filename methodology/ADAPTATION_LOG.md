@@ -1548,3 +1548,23 @@ credit_note: The checklist itself credits Matt Pocock's writing-for-agents (MIT)
 reviewer: Claude (Fable 5.1), with Ronald
 next_review: After the second fresh-eyes pass in the same review
 ```
+
+```yaml
+id: 2026-11-05-pstack-review-deferred
+date: 2026-11-05
+discipline: cross-discipline review (principles, code review, debugging, testing, implementation, state machines, writing, retro)
+status: deferred
+source: pstack (cursor/plugins), Lauren Tan
+source_url: https://github.com/cursor/plugins/tree/main/pstack
+source_ref: 2776ddd2355d6d6c8747d3964600f28daf62f049
+source_path: skills/principle-*/SKILL.md; skills/blast-radius/SKILL.md; skills/statechart/SKILL.md; skills/create-formal-verification-skill/SKILL.md; skills/correct/SKILL.md; skills/technical-writing/SKILL.md; skills/unslop/SKILL.md; skills/architect/references/design-red-flags.md; skills/interrogate/SKILL.md; skills/tdd/SKILL.md; skills/poteto-mode/playbooks/opening-a-pr.md; skills/poteto-mode/playbooks/refactoring.md; skills/why/SKILL.md
+license: MIT
+local_target: methodology/disciplines/pstack-review-2026-11.md; methodology/sources/pstack.md
+influence_type: research
+summary: Review of 58 pstack skills against the 27 local ones; six Tier 1 ideas (principles as a reference layer, the XState rule-check deliverable, the blast-radius proof ladder, correct's enforcement ladder, a writing standard, the PR briefing shape) and nine Tier 2 lines, all into existing owners; the router, playbooks and multi-model fan-out skipped as harness-bound choreography.
+local_adaptation: None yet. Adoption waits on Ronald's answers to the five open questions in the review; each landing slice gets its own log entry and PROVENANCE updates.
+rationale: Research only, cross-discipline at the user's request, same method as the November Pocock re-review.
+credit_note: Ideas under consideration credit Lauren Tan's pstack (MIT); the principles draw on Ousterhout-style module depth and on the author's own practice.
+reviewer: Claude (Fable 5.1), with Ronald
+next_review: After the code-review and architecture slice from the pstack review lands or is rejected
+```
