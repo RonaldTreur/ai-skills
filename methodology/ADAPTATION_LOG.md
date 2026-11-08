@@ -1608,3 +1608,23 @@ credit_note: Red flags and proof ladder adapted from Lauren Tan's pstack (MIT); 
 reviewer: Claude (Fable 5.1), with Ronald
 next_review: None
 ```
+
+```yaml
+id: 2026-11-08-pstack-xstate-rule-check
+date: 2026-11-08
+discipline: state machines (XState)
+status: adapted
+source: pstack (cursor/plugins), Lauren Tan
+source_url: https://github.com/cursor/plugins/tree/main/pstack
+source_ref: 2776ddd2355d6d6c8747d3964600f28daf62f049
+source_path: skills/statechart/SKILL.md; skills/create-formal-verification-skill/SKILL.md
+license: MIT
+local_target: building-xstate-state-machines/SKILL.md; building-xstate-state-machines/references/rule-check.md; building-xstate-state-machines/PROVENANCE.md
+influence_type: structural
+summary: A rule check for XState machines: rules as sentences the reader agreed to, predicates over the snapshot, a walk of every reachable state with @xstate/graph, the shortest path to each break, and a Mermaid statechart in the reader's words with breaking states marked.
+local_adaptation: XState-native (no TLA+); prototyped first on an internal four-state machine where five rules ran in under a second and three broke, none reached by the existing unit tests. Lessons folded into the recipe: graph 3.x is required for XState 5.3x, invoked actors are stubbed and their outcomes fed as events, context must be projected to what the reader can see.
+rationale: Open question 2 of the pstack review, decided 2026-11-08; the highest-value item for state-machine-heavy work.
+credit_note: Deliverable shape adapted from Lauren Tan's statechart skill (MIT).
+reviewer: Claude (Fable 5.1), with Ronald
+next_review: After the check runs on a second, larger machine
+```

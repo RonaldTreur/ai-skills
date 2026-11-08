@@ -136,7 +136,14 @@ the principles, not the shape of the mode.
    same deliverable shape. Next step: a prototype against one real work-project
    flow machine with two or three rules the product side would recognise,
    in that project's repository, before `building-xstate-state-machines`
-   changes.
+   changes. Prototyped the same day on an internal dashboard's four-state
+   machine (170 lines, 15 event types): five rules ran in under a second and
+   three broke, none of them reached by the existing unit tests. Landed as a
+   "Check The Machine" section and `references/rule-check.md` (log entry
+   2026-11-08). Lessons: `@xstate/graph` 2.x crashes against XState 5.3x, 3.x
+   works; invoked actors are stubbed and their done and error events fed as
+   samples; `serializeState` must project context to what the reader can see
+   or the walk explodes; the first path to a state is the shortest.
 3. Does the writing standard apply to the work-specific prose skills (release
    notes, announcements, wiki pages, both languages) as well as to this repository's
    docs? If yes, it belongs in the work-skills pass.
