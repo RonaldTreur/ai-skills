@@ -10,7 +10,7 @@
 - External sources reviewed: pstack at
   `2776ddd2355d6d6c8747d3964600f28daf62f049` (v0.15.36); see
   `../sources/pstack.md` for scope
-- Status: research only; no runtime skill changed
+- Status: research complete; first slice (principles, red flags, proof ladder) landed 2026-11-08
 
 Same method as `matt-pocock-rereview-2026-11.md`. Ranked on fit with work projects
 (regulated customer-data flows, shared SDKs and apps consumed by many
@@ -122,6 +122,11 @@ the principles, not the shape of the mode.
    the human and guard the context window stay where they already are
    (`frontend-design`, the harness, `delegation.md`). If the file outgrows
    twelve, split by group, never into skills.
+   Landed 2026-11-08 as `code-review/references/principles.md` rather than at
+   the repository root: the installed library is a set of per-skill symlinks,
+   so a root file would not travel, and the repo convention names references
+   as "`references/x.md` under [[skill]]". The red flags, the proof ladder
+   and the P0 bar landed in the same slice (log entries dated 2026-11-08).
 2. The XState rule check: build on `@xstate/graph` path generation, which
    needs no new toolchain, or adopt TLA+ and TLC as pstack does for the cases
    where the model is not an XState machine? The review recommends
@@ -141,3 +146,20 @@ flags, the proof ladder and the run-proven bar land in one slice on
 `code-review`, `debugging` and `implement-issue`. The XState rule check is the
 second slice and the one with the highest value at work; it needs a prototype
 against a real journey machine before the skill text changes.
+
+## 7. First slice: verification (2026-11-08)
+
+- Audit over both roots: clean; `code-review` not flagged.
+- A separate agent reviewed the twelve principles, the red flags and the
+  changed hunks. All twelve principles are under 100 words with recognisable
+  triggers; it judged prove-it-works and sequence-verifiable-units near no-ops
+  against the local gates, which is accepted: they exist as names to steer
+  with. Findings applied: the P0 and P1 bar now distinguishes a runtime claim
+  (carries the run) from an absence finding (anchors to the spec line), which
+  it had contradicted; "as far down the ladder" became "as far toward a
+  reproduction"; step 4 names the three principles a review bends instead of
+  the whole file; the severity table no longer says "SOLID violation"; the
+  Liskov contract check survives as a contract-narrowing red flag; the
+  review-output template gained an Evidence line per finding; the
+  boundary-parse sentence lives once; the back-link list left the principles
+  file. Verdicts after fixes: PASS for every file.

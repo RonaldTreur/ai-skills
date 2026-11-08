@@ -65,7 +65,10 @@ from implementation.
 
 For each meaningful behavior:
 
-1. Name the behavior and affected public interface/user flow.
+1. Name the behavior, the affected public interface/user flow, and the data
+   shape with its organizing structure (model the domain, in
+   `references/principles.md` under [[code-review]]); write the caller's usage
+   first and derive new domain types from it.
 2. Identify browser QA and safe non-production auth/test data when needed.
 3. Write the smallest failing E2E/integration test; use unit tests first only for
    internal/module/API behavior.

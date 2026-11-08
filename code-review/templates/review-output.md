@@ -8,6 +8,7 @@
 ### P1 — High
 1. **[file:line]** Brief title
    - Description of issue
+   - Evidence: the ladder rung reached, with the command and output for a runtime claim
    - Suggested fix
 
 ### P2 — Medium

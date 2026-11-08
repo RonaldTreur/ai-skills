@@ -1568,3 +1568,43 @@ credit_note: Ideas under consideration credit Lauren Tan's pstack (MIT); the pri
 reviewer: Claude (Fable 5.1), with Ronald
 next_review: After the code-review and architecture slice from the pstack review lands or is rejected
 ```
+
+```yaml
+id: 2026-11-08-pstack-principles-reference
+date: 2026-11-08
+discipline: code review and architecture (principles layer)
+status: adapted
+source: pstack (cursor/plugins), Lauren Tan
+source_url: https://github.com/cursor/plugins/tree/main/pstack
+source_ref: 2776ddd2355d6d6c8747d3964600f28daf62f049
+source_path: skills/principle-*/SKILL.md; docs/guide/08-principles.md
+license: MIT
+local_target: code-review/references/principles.md; code-review/SKILL.md; debugging/SKILL.md; implement-issue/SKILL.md; developing-web-projects/SKILL.md; README.md
+influence_type: paraphrased
+summary: Twelve engineering principles with their triggers, in one reference reachable from the lifecycle skills and steerable by name.
+local_adaptation: Reference file instead of leaf skills (reachability); hosted under code-review instead of the repo root (installed layout is per-skill symlinks); four principles left out because local owners already hold them; each rule paraphrased to under 100 words.
+rationale: Open question 1 of the pstack review, decided 2026-11-08. The library had procedures and gates but no stated principles, the kind of instruction that survives model improvement.
+credit_note: Principles adapted from Lauren Tan's pstack (MIT).
+reviewer: Claude (Fable 5.1), with Ronald
+next_review: When pstack's principle set changes materially, or after the first retro that cites a principle by name
+```
+
+```yaml
+id: 2026-11-08-pstack-red-flags-proof-ladder
+date: 2026-11-08
+discipline: code review and architecture
+status: adapted
+source: pstack (cursor/plugins), Lauren Tan
+source_url: https://github.com/cursor/plugins/tree/main/pstack
+source_ref: 2776ddd2355d6d6c8747d3964600f28daf62f049
+source_path: skills/architect/references/design-red-flags.md; skills/blast-radius/SKILL.md; skills/interrogate/SKILL.md
+license: MIT
+local_target: code-review/references/architecture.md; code-review/SKILL.md
+influence_type: paraphrased
+summary: Eight design red flags plus a contract-narrowing flag kept from the Liskov item replace the SOLID checklist; every finding states its certainty on a five-rung proof ladder; a P0 or P1 carries the run that shows it or says unproven.
+local_adaptation: The arena and the multi-model adversary panel were not taken; the bar they enforce was. The "one fact it is safe because of" rule became one sentence in Evidence Rules rather than a separate skill.
+rationale: Tier 1 items 3 and 8 and Tier 2 item 9 of the pstack review; fills the architecture gap the Pocock review left open.
+credit_note: Red flags and proof ladder adapted from Lauren Tan's pstack (MIT); the red flags draw on Ousterhout-style module depth.
+reviewer: Claude (Fable 5.1), with Ronald
+next_review: None
+```

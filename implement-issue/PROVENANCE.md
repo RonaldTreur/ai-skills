@@ -135,3 +135,7 @@ Trimmed per `methodology/disciplines/skill-review-pass-2026-11.md`: rules
 stated once, environment facts the agent can look up removed, branch-only
 material moved behind gated references, harness-specific names removed. The
 findings and the fixes applied are listed there per skill.
+
+## Local Integration Decision (2026-11-08)
+
+The implementation loop's first step now names the data shape and its organizing structure (model the domain) and writes the caller's usage before the types, from pstack's feature playbook and architect skill (MIT); pointer to `references/principles.md` under `code-review`. See `methodology/disciplines/pstack-review-2026-11.md`.
