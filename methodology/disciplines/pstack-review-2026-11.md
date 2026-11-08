@@ -111,10 +111,17 @@ the principles, not the shape of the mode.
 
 ## 5. Open questions for Ronald
 
-1. Principles as one reference file read by the hub skills (reachable from
-   model-invoked skills, steerable by name), or as leaf skills like pstack
-   (zero cost, but unreachable from `code-review` and friends)? The review
-   recommends the reference file.
+1. **Decided 2026-11-08:** one reference file, `principles.md` at the
+   repository root, outside the skill system so every skill can reach it.
+   Twelve rules to start, under 100 words each, trigger first: laziness
+   protocol, subtract before you add, minimize reader load, attack the
+   premise (core); model the domain, type system discipline, boundary
+   discipline, make operations idempotent (architecture); prove it works, fix
+   root causes, sequence verifiable units, test behavior not implementation
+   (verification). Experience first, exhaust the design space, never block on
+   the human and guard the context window stay where they already are
+   (`frontend-design`, the harness, `delegation.md`). If the file outgrows
+   twelve, split by group, never into skills.
 2. The XState rule check: build on `@xstate/graph` path generation, which
    needs no new toolchain, or adopt TLA+ and TLC as pstack does for the cases
    where the model is not an XState machine? The review recommends
