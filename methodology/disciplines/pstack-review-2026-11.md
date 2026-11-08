@@ -127,10 +127,16 @@ the principles, not the shape of the mode.
    so a root file would not travel, and the repo convention names references
    as "`references/x.md` under [[skill]]". The red flags, the proof ladder
    and the P0 bar landed in the same slice (log entries dated 2026-11-08).
-2. The XState rule check: build on `@xstate/graph` path generation, which
-   needs no new toolchain, or adopt TLA+ and TLC as pstack does for the cases
-   where the model is not an XState machine? The review recommends
-   XState-native first.
+2. **Decided 2026-11-08:** XState-native. A rule is a predicate over state
+   and context; `@xstate/graph` explores the reachable states from sample
+   events and returns the shortest path to each state where a predicate
+   fails; the chart is drawn from the same graph with labels in the reader's
+   words. The check lives in the project's own test runner. TLA+ stays the
+   answer only for protocol-level questions outside the machine, with the
+   same deliverable shape. Next step: a prototype against one real work-project
+   flow machine with two or three rules the product side would recognise,
+   in that project's repository, before `building-xstate-state-machines`
+   changes.
 3. Does the writing standard apply to the work-specific prose skills (release
    notes, announcements, wiki pages, both languages) as well as to this repository's
    docs? If yes, it belongs in the work-skills pass.
