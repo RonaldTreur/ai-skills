@@ -9,4 +9,4 @@ Build the PR body from the request, the final diff, and actual verification. Kee
 
 ## Local Integration Decision (2026-12-08)
 
-Now the single owner of the PR body: `implement-issue` and `documentation-handoff` both point here instead of carrying their own lists. It closes the PR briefing item of the pstack review. The merge-risk step gained the author's side of pstack's `blast-radius` skill (MIT): the one fact the change is safe because of, how far it was proven on the ladder defined in `code-review`, and where the author looked beyond the diff.
+Now the single owner of the PR body: `implement-issue` and `documentation-handoff` both point here instead of carrying their own lists. It closes the PR briefing item of the pstack review. The merge-risk step gained the author's side of pstack's `blast-radius` skill (MIT): the one fact the change is safe because of, and how far it was proven. That method now lives in the `blast-radius` skill, which this step applies.

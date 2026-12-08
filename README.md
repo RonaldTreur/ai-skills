@@ -6,6 +6,8 @@ Use [setup-pr-demos](setup-pr-demos/SKILL.md) to add or update repo-owned browse
 
 Use [review-state-changes](review-state-changes/SKILL.md) to review explicit and implicit state changes and give reviewers a source-grounded chart or verification result.
 
+Use [blast-radius](blast-radius/SKILL.md) to find what a change could break beyond its diff and prove the one fact it is safe because of.
+
 Use [write-pr-description](write-pr-description/SKILL.md) to write or refresh a concise PR briefing from the issue, finished diff, and verification results.
 
 ## What is a Skill?

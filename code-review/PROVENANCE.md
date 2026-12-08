@@ -266,3 +266,7 @@ How it was adapted:
 
 Rejected: SOLID as the review vocabulary (the red flags and principles cover
 the cases that mattered and are written for agent-edited repos).
+
+## Local Integration Decision (2026-12-08)
+
+The proof ladder and the "one fact" rule moved to the `blast-radius` skill; Evidence Rules keep the bar for P0 and P1 findings and point there.

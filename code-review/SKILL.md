@@ -28,17 +28,13 @@ Every finding needs:
 - concrete failure mode or violated requirement
 - why it matters
 - smallest useful fix
-- how sure you are, on this ladder: said so; pointed at the line; walked the
-  bad case step by step and it does not reach; ran a script or test against
-  the real code that fails loud if you are wrong; reproduced it in the running
-  app
+- how sure you are: said so, pointed at the line, walked the bad case, ran it, or reproduced it (the proof ladder in [[blast-radius]])
 
 A **P0** or **P1** that claims a runtime failure carries the command and the
 output that shows it, or says "unproven" and why; the run, not the writeup, is
 the evidence. An absence finding (a missing test, a spec divergence, a design
-violation) anchors to the spec or standard line instead. For a change whose
-safety rests on one fact ("this call only drops entries that are already
-dead"), name that fact and prove it as far toward a reproduction as is cheap.
+violation) anchors to the spec or standard line instead. On a deeper pass
+(auth, data, migrations, public APIs, broad refactors), apply [[blast-radius]].
 
 Suppress speculative best-practice notes, unchanged pre-existing issues unless the diff worsens them, style-only preferences not backed by project standards, and findings already addressed elsewhere in the diff.
 
