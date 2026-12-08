@@ -70,3 +70,7 @@ New since May:
 ## Re-Review Trigger
 
 Upstream ships monthly point releases. Re-review when a promoted skill this repo adapted from (`diagnosing-bugs`, `tdd`, `code-review`, `grilling`, `writing-for-agents`, `retro`, `pr`) changes behaviour per `CHANGELOG.md`, and at least every six months.
+
+## PR demos review (2026-12-08)
+
+Codex reviewed [draft PR #1422](https://github.com/mattpocock/skills/pull/1422) at `7100905`, including the two skill definitions, frame specification, and dry-run evidence. The [PR demos discipline review](../disciplines/pr-demos.md) records how repo-local configuration and storyboard pacing were adapted.

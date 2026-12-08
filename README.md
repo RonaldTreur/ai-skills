@@ -2,6 +2,12 @@
 
 This repository contains Skills I personally created and use to speed up my development workflow.
 
+Use [setup-pr-demos](setup-pr-demos/SKILL.md) to add or update repo-owned browser recordings, trimmed PR demos, and optional silent storyboards.
+
+Use [review-state-changes](review-state-changes/SKILL.md) to review explicit and implicit state changes and give reviewers a source-grounded chart or verification result.
+
+Use [write-pr-description](write-pr-description/SKILL.md) to write or refresh a concise PR briefing from the issue, finished diff, and verification results.
+
 ## What is a Skill?
 
 Skills are modular, filesystem-based capabilities for agents. A Skill packages metadata and instructions in `SKILL.md` and can include optional resources like scripts, templates, or references. Skills load on demand (progressive disclosure) so only the relevant content is pulled into context when a request matches the Skill's description.

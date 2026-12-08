@@ -113,16 +113,10 @@ filled, obtain one independent review of the PR diff: a fresh [[code-review]]
 pass by another agent or the harness's review helper, not the author's own
 loop. Fix valid P0-P3 findings and rerun targeted verification.
 
-PR body includes:
-
-- linked issue
-- scope
-- acceptance criteria covered
-- docs/decisions updated
-- ADRs created/updated when architecture changed
-- tests/checks run
-- review findings
-- follow-ups/blockers
+Write and refresh the PR body with [[write-pr-description]]. Link the issue
+and account for the acceptance criteria. Link relevant docs, decisions, or
+ADRs and surface material findings, follow-ups, or blockers. Refresh the
+verification evidence after review fixes.
 
 Merge only when:
 
