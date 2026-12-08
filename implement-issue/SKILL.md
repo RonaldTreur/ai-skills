@@ -113,10 +113,9 @@ filled, obtain one independent review of the PR diff: a fresh [[code-review]]
 pass by another agent or the harness's review helper, not the author's own
 loop. Fix valid P0-P3 findings and rerun targeted verification.
 
-Write and refresh the PR body with [[write-pr-description]]. Link the issue
-and account for the acceptance criteria. Link relevant docs, decisions, or
-ADRs and surface material findings, follow-ups, or blockers. Refresh the
-verification evidence after review fixes.
+Write and refresh the PR body with [[write-pr-description]], accounting for
+each acceptance criterion and linking the docs, decisions or ADRs the change
+touched.
 
 Merge only when:
 

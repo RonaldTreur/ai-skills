@@ -8,3 +8,7 @@ Rebuild by keeping the project setup and upgrade steps in the skill, and shippin
 See the [discipline review](../methodology/disciplines/pr-demos.md) and [adaptation log](../methodology/ADAPTATION_LOG.md).
 
 Revision 2 adapts Steve Ruiz's implicit-state discovery prompt and Lauren Tan's [pstack workflow](https://x.com/poteto/status/2119521036660314339) into repo-local PR instructions. See the [companion skill provenance](../review-state-changes/PROVENANCE.md) for reviewed upstream files, attribution, and the optional model-checking route.
+
+## Local Integration Decision (2026-12-08)
+
+Made user-invoked (`disable-model-invocation: true`) because it runs only when setup is requested. The bundled `assets/pr-state-review.md` deliberately restates `review-state-changes` in short form: it is installed into target repos for agents that do not have the skill.

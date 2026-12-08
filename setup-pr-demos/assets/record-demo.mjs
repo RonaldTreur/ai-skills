@@ -1,4 +1,4 @@
-// setup-pr-demos revision 1
+// setup-pr-demos helper revision 1
 import { mkdir, mkdtemp, rename, rm } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 

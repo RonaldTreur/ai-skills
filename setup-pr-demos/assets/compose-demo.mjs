@@ -1,4 +1,4 @@
-// setup-pr-demos revision 1
+// setup-pr-demos helper revision 1
 import { spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rename, rm, stat } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
