@@ -10,6 +10,23 @@ Use [blast-radius](blast-radius/SKILL.md) to find what a change could break beyo
 
 Use [write-pr-description](write-pr-description/SKILL.md) to write or refresh a concise PR briefing from the issue, finished diff, and verification results.
 
+## Rex
+
+`rex/` holds everything Rex-related, so the same setup works on every machine:
+
+- `rex/skills/<name>/`: skills that drive Rex, symlinked into `~/.claude/skills/` and `~/.codex/skills/`.
+- `rex/config/init.lua`: shared Rex config (actions, key bindings), symlinked to `~/.config/rex/init.lua`.
+- `rex/config/scripts/`: Lua scripts the actions run, symlinked to `~/.config/rex/scripts`.
+- `rex/install.sh`: creates those symlinks; safe to re-run, and backs up anything it replaces.
+
+Per-machine actions and overrides go in `~/.config/rex/local.lua`, which is not in the repo. The shared `init.lua` loads it first; it can define its own actions and return a table that overrides shared settings such as `review_loop_claude` and `review_loop_codex`.
+
+On a new machine: clone this repo, run `rex/install.sh`, then `rex config check && rex config reload`.
+
+The `rex` skill itself is installed by `rex skill setup` and is not stored here.
+
+- [rex-review-loop](rex/skills/rex-review-loop/SKILL.md): Claude implements and self-reviews, Codex reviews adversarially, Claude fixes (the `review_loop` action).
+
 ## What is a Skill?
 
 Skills are modular, filesystem-based capabilities for agents. A Skill packages metadata and instructions in `SKILL.md` and can include optional resources like scripts, templates, or references. Skills load on demand (progressive disclosure) so only the relevant content is pulled into context when a request matches the Skill's description.
