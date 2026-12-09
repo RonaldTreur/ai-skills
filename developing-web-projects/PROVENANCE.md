@@ -55,3 +55,7 @@ Trimmed per `methodology/disciplines/skill-review-pass-2026-11.md`: rules
 stated once, environment facts the agent can look up removed, branch-only
 material moved behind gated references, harness-specific names removed. The
 findings and the fixes applied are listed there per skill.
+
+## Local Integration Decision (2026-11-08)
+
+TypeScript preferences now point at type system discipline and boundary discipline in `references/principles.md` under `code-review`, from pstack (MIT). See `methodology/disciplines/pstack-review-2026-11.md`.

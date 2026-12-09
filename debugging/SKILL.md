@@ -10,7 +10,10 @@ Default discipline for investigating and fixing active failures.
 ## Non-negotiables
 
 - Build the smallest reliable repro or feedback loop before non-trivial fixes.
-- Fix the cause at the right seam, not the nearest symptom.
+- Fix the cause at the right seam, not the nearest symptom. When two fixes
+  that share one premise have failed the same gate, write the premise down
+  and test it before a third (attack the premise, in `references/principles.md`
+  under [[code-review]]).
 - Before declaring success: the original repro passes, not just a nearby test
   or narrower probe; the smallest relevant regression guardrail has run;
   temporary instrumentation, probes and throwaway scripts are removed.

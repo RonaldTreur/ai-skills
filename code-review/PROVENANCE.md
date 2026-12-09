@@ -222,3 +222,47 @@ Trimmed per `methodology/disciplines/skill-review-pass-2026-11.md`: rules
 stated once, environment facts the agent can look up removed, branch-only
 material moved behind gated references, harness-specific names removed. The
 findings and the fixes applied are listed there per skill.
+
+## pstack (2026-11-08)
+
+- Source: <https://github.com/cursor/plugins/tree/main/pstack>
+- Author: Lauren Tan
+- Reviewed ref: `2776ddd2355d6d6c8747d3964600f28daf62f049` (v0.15.36)
+- Reviewed files: `skills/principle-*/SKILL.md` (24),
+  `skills/architect/references/design-red-flags.md`,
+  `skills/blast-radius/SKILL.md`, `skills/interrogate/SKILL.md`
+- License: MIT
+
+What we took:
+
+- Twelve of the 24 principles, paraphrased into
+  `references/principles.md`, each with its trigger first: laziness protocol,
+  subtract before you add, minimize reader load, attack the premise, model the
+  domain, type system discipline, boundary discipline, make operations
+  idempotent, prove it works, fix root causes, sequence verifiable units, test
+  behavior not implementation.
+- The eight design red flags, paraphrased into
+  `references/architecture.md` in place of the SOLID checklist (plus one
+  contract-narrowing flag kept from the Liskov item), with the
+  framing "the next contributor is an agent that copies the nearest example".
+- The blast-radius proof ladder (said so, pointed, walked, ran, reproduced)
+  and the "one fact it is safe because of" rule, as the certainty line of
+  every finding.
+- "A finding survives only when a run proves it", as the bar for P0 and P1.
+
+How it was adapted:
+
+- The principles live in one reference under this skill, not as 24 leaf
+  skills, because model-invoked skills cannot reach user-invoked ones. The
+  four principles left out (experience first, exhaust the design space, never
+  block on the human, guard the context window) already live in
+  `frontend-design`, the harness and `project-manager/references/delegation.md`.
+- The multi-model adversary panel of `interrogate` and the arena of
+  `architect` were not taken; the bar they enforce was.
+- Placement: the review decided "a file at the repository root"; it is hosted
+  under this skill instead because the installed library is a set of per-skill
+  symlinks and a root file would not travel, and the repo convention names
+  references as "`references/x.md` under [[skill]]".
+
+Rejected: SOLID as the review vocabulary (the red flags and principles cover
+the cases that mattered and are written for agent-edited repos).

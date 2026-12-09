@@ -71,6 +71,17 @@ Rules:
 
 Errors are states. Async workflows must model success, failure, and recovery paths. Never swallow errors in services.
 
+## Check The Machine
+
+When a machine carries rules the product or security side must be able to
+judge, write each rule as a sentence they agree to, turn it into a predicate
+over the snapshot, walk every reachable state with `@xstate/graph`, and hand
+back a Mermaid statechart in the reader's words with each breaking state marked
+and the shortest path to it. The check is a test in the project's own runner,
+so it runs on every change. A break is a finding about the machine or about the
+rule; never weaken the rule to make it pass. Recipe and skeleton:
+`references/rule-check.md`.
+
 ## Output Expectations
 
 When designing a machine:
@@ -80,6 +91,7 @@ When designing a machine:
 3. Event schema
 4. Services/actions/guards overview
 5. Failure behavior
+6. The rules the reader agreed to, and their check when the machine carries any
 
 When generating code:
 

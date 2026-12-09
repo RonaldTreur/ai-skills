@@ -77,7 +77,9 @@ Unless the user explicitly asks not to, create tests and run them. For test cove
 ## TypeScript Preferences
 - TypeScript is the default
 - Avoid `any`
-- Prefer explicit types
+- Prefer explicit types; follow type system discipline and boundary discipline
+  in `references/principles.md` under [[code-review]]: brand semantic
+  primitives, validate and parse at the boundary only, exhaust variants
 - Use single quotes for JS/TS strings by default (for example, `'text'`), unless project tooling enforces a different style
 - Favor clarity over cleverness
 - Prefer small, readable files

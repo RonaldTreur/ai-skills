@@ -196,3 +196,7 @@ Trimmed per `methodology/disciplines/skill-review-pass-2026-11.md`: rules
 stated once, environment facts the agent can look up removed, branch-only
 material moved behind gated references, harness-specific names removed. The
 findings and the fixes applied are listed there per skill.
+
+## Local Integration Decision (2026-11-08)
+
+Non-negotiables gained the attack-the-premise rule from pstack (MIT), pointing at `references/principles.md` under `code-review`. See `methodology/disciplines/pstack-review-2026-11.md`.

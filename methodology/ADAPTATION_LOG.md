@@ -1548,3 +1548,83 @@ credit_note: The checklist itself credits Matt Pocock's writing-for-agents (MIT)
 reviewer: Claude (Fable 5.1), with Ronald
 next_review: After the second fresh-eyes pass in the same review
 ```
+
+```yaml
+id: 2026-11-05-pstack-review-deferred
+date: 2026-11-05
+discipline: cross-discipline review (principles, code review, debugging, testing, implementation, state machines, writing, retro)
+status: deferred
+source: pstack (cursor/plugins), Lauren Tan
+source_url: https://github.com/cursor/plugins/tree/main/pstack
+source_ref: 2776ddd2355d6d6c8747d3964600f28daf62f049
+source_path: skills/principle-*/SKILL.md; skills/blast-radius/SKILL.md; skills/statechart/SKILL.md; skills/create-formal-verification-skill/SKILL.md; skills/correct/SKILL.md; skills/technical-writing/SKILL.md; skills/unslop/SKILL.md; skills/architect/references/design-red-flags.md; skills/interrogate/SKILL.md; skills/tdd/SKILL.md; skills/poteto-mode/playbooks/opening-a-pr.md; skills/poteto-mode/playbooks/refactoring.md; skills/why/SKILL.md
+license: MIT
+local_target: methodology/disciplines/pstack-review-2026-11.md; methodology/sources/pstack.md
+influence_type: research
+summary: Review of 58 pstack skills against the 27 local ones; six Tier 1 ideas (principles as a reference layer, the XState rule-check deliverable, the blast-radius proof ladder, correct's enforcement ladder, a writing standard, the PR briefing shape) and nine Tier 2 lines, all into existing owners; the router, playbooks and multi-model fan-out skipped as harness-bound choreography.
+local_adaptation: None yet. Adoption waits on Ronald's answers to the five open questions in the review; each landing slice gets its own log entry and PROVENANCE updates.
+rationale: Research only, cross-discipline at the user's request, same method as the November Pocock re-review.
+credit_note: Ideas under consideration credit Lauren Tan's pstack (MIT); the principles draw on Ousterhout-style module depth and on the author's own practice.
+reviewer: Claude (Fable 5.1), with Ronald
+next_review: After the code-review and architecture slice from the pstack review lands or is rejected
+```
+
+```yaml
+id: 2026-11-08-pstack-principles-reference
+date: 2026-11-08
+discipline: code review and architecture (principles layer)
+status: adapted
+source: pstack (cursor/plugins), Lauren Tan
+source_url: https://github.com/cursor/plugins/tree/main/pstack
+source_ref: 2776ddd2355d6d6c8747d3964600f28daf62f049
+source_path: skills/principle-*/SKILL.md; docs/guide/08-principles.md
+license: MIT
+local_target: code-review/references/principles.md; code-review/SKILL.md; debugging/SKILL.md; implement-issue/SKILL.md; developing-web-projects/SKILL.md; README.md
+influence_type: paraphrased
+summary: Twelve engineering principles with their triggers, in one reference reachable from the lifecycle skills and steerable by name.
+local_adaptation: Reference file instead of leaf skills (reachability); hosted under code-review instead of the repo root (installed layout is per-skill symlinks); four principles left out because local owners already hold them; each rule paraphrased to under 100 words.
+rationale: Open question 1 of the pstack review, decided 2026-11-08. The library had procedures and gates but no stated principles, the kind of instruction that survives model improvement.
+credit_note: Principles adapted from Lauren Tan's pstack (MIT).
+reviewer: Claude (Fable 5.1), with Ronald
+next_review: When pstack's principle set changes materially, or after the first retro that cites a principle by name
+```
+
+```yaml
+id: 2026-11-08-pstack-red-flags-proof-ladder
+date: 2026-11-08
+discipline: code review and architecture
+status: adapted
+source: pstack (cursor/plugins), Lauren Tan
+source_url: https://github.com/cursor/plugins/tree/main/pstack
+source_ref: 2776ddd2355d6d6c8747d3964600f28daf62f049
+source_path: skills/architect/references/design-red-flags.md; skills/blast-radius/SKILL.md; skills/interrogate/SKILL.md
+license: MIT
+local_target: code-review/references/architecture.md; code-review/SKILL.md
+influence_type: paraphrased
+summary: Eight design red flags plus a contract-narrowing flag kept from the Liskov item replace the SOLID checklist; every finding states its certainty on a five-rung proof ladder; a P0 or P1 carries the run that shows it or says unproven.
+local_adaptation: The arena and the multi-model adversary panel were not taken; the bar they enforce was. The "one fact it is safe because of" rule became one sentence in Evidence Rules rather than a separate skill.
+rationale: Tier 1 items 3 and 8 and Tier 2 item 9 of the pstack review; fills the architecture gap the Pocock review left open.
+credit_note: Red flags and proof ladder adapted from Lauren Tan's pstack (MIT); the red flags draw on Ousterhout-style module depth.
+reviewer: Claude (Fable 5.1), with Ronald
+next_review: None
+```
+
+```yaml
+id: 2026-11-08-pstack-xstate-rule-check
+date: 2026-11-08
+discipline: state machines (XState)
+status: adapted
+source: pstack (cursor/plugins), Lauren Tan
+source_url: https://github.com/cursor/plugins/tree/main/pstack
+source_ref: 2776ddd2355d6d6c8747d3964600f28daf62f049
+source_path: skills/statechart/SKILL.md; skills/create-formal-verification-skill/SKILL.md
+license: MIT
+local_target: building-xstate-state-machines/SKILL.md; building-xstate-state-machines/references/rule-check.md; building-xstate-state-machines/PROVENANCE.md
+influence_type: structural
+summary: A rule check for XState machines: rules as sentences the reader agreed to, predicates over the snapshot, a walk of every reachable state with @xstate/graph, the shortest path to each break, and a Mermaid statechart in the reader's words with breaking states marked.
+local_adaptation: XState-native (no TLA+); prototyped first on an internal four-state machine where five rules ran in under a second and three broke, none reached by the existing unit tests. Lessons folded into the recipe: graph 3.x is required for XState 5.3x, invoked actors are stubbed and their outcomes fed as events, context must be projected to what the reader can see.
+rationale: Open question 2 of the pstack review, decided 2026-11-08; the highest-value item for state-machine-heavy work.
+credit_note: Deliverable shape adapted from Lauren Tan's statechart skill (MIT).
+reviewer: Claude (Fable 5.1), with Ronald
+next_review: After the check runs on a second, larger machine
+```
