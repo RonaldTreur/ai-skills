@@ -1,15 +1,13 @@
 ---
 name: building-xstate-state-machines
-description: Use this skill for any system built with XState v5. Provides strict architectural and implementation rules for strongly-typed, composable state machines in vanilla TypeScript.
+description: Build or check XState v5 machines: structure, typing, naming, and checking a machine against plain-language rules. Use when writing or designing one.
 ---
 
 # XState v5 State Machine Skill
 
-Use this skill when a task involves XState v5 machines, workflows, orchestration, lifecycle modeling, or actor composition.
-
 Machines are architecture, not just state containers. React is irrelevant; assume vanilla TypeScript environments.
 
-If the context7 MCP server is available, use the XState v5 documentation as reference.
+Check the XState v5 documentation when a documentation tool is available.
 
 Prioritize strong typing, deterministic behavior, explicit workflows, composable machines, disciplined side effects, and clarity over cleverness.
 
@@ -73,14 +71,9 @@ Errors are states. Async workflows must model success, failure, and recovery pat
 
 ## Check The Machine
 
-When a machine carries rules the product or security side must be able to
-judge, write each rule as a sentence they agree to, turn it into a predicate
-over the snapshot, walk every reachable state with `@xstate/graph`, and hand
-back a Mermaid statechart in the reader's words with each breaking state marked
-and the shortest path to it. The check is a test in the project's own runner,
-so it runs on every change. A break is a finding about the machine or about the
-rule; never weaken the rule to make it pass. Recipe and skeleton:
-`references/rule-check.md`.
+When a machine carries rules the product or security side must be able to judge, write each rule as a sentence for them to confirm, turn it into a predicate over the snapshot, walk every reachable state with `@xstate/graph`, and hand back a Mermaid statechart in the reader's words with each breaking state marked and the shortest path to it. The check is a test in the project's own runner, so it runs on every change. A break is a finding about the machine or about the rule; never weaken the rule to make it pass.
+
+Read `references/rule-check.md` when writing a rule check, and before changing a machine that already has one.
 
 ## Output Expectations
 
@@ -91,7 +84,7 @@ When designing a machine:
 3. Event schema
 4. Services/actions/guards overview
 5. Failure behavior
-6. The rules the reader agreed to, and their check when the machine carries any
+6. Proposed rules for the reader to confirm, and their check once confirmed
 
 When generating code:
 

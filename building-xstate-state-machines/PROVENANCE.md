@@ -30,3 +30,14 @@ directly.
 
 See `methodology/ADAPTATION_LOG.md` (entry dated 2026-11-08) and
 `methodology/disciplines/pstack-review-2026-11.md`.
+
+## Review pass (2026-12-09)
+
+A separate agent checked the recipe against `@xstate/graph` 3.0.4 and XState
+5.32.1 and found five technical errors, all fixed: the projection must include
+every fact a guard reads or the walk hides reachable states and passes falsely;
+out-degree from the adjacency map is meaningless because every sample is tried
+in every state, so "a way out" compares projected targets; the skeleton did not
+type-check; every path starts with an `xstate.init` step; actor event names
+need an explicit invoke id. The corrected skeleton was type-checked and run
+against a small machine before commit.
