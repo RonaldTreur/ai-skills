@@ -44,7 +44,7 @@ Each task ran three times in isolated copies, each in a fresh subagent with the 
 | | stated certainty where a finding was not run | no | yes | no |
 | | repo left untouched | yes | yes | yes |
 
-Subagent token use was 61k to 72k per run in every condition; the skill text was a small share of each run's context.
+Subagent token use was 60k to 72k per run in every condition; the skill text was a small share of each run's context.
 
 ## Reading
 
