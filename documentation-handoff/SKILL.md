@@ -164,15 +164,7 @@ new ADR. Keep ADRs short enough to review in normal project work.
 
 ## PR And Issue Handoffs
 
-PR descriptions should include:
-
-- linked issue
-- scope summary
-- acceptance criteria covered
-- docs or decisions updated
-- tests/checks run
-- review/QA state
-- known blockers or follow-ups
+Write PR descriptions with [[write-pr-description]].
 
 Issue handoffs should include enough context for [[implement-issue]] without
 requiring the implementer to infer scope from broad planning docs:

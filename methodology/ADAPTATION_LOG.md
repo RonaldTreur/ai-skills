@@ -1628,3 +1628,118 @@ credit_note: Deliverable shape adapted from Lauren Tan's statechart skill (MIT).
 reviewer: Claude (Fable 5.1), with Ronald
 next_review: After the check runs on a second, larger machine
 ```
+
+```yaml
+id: 2026-12-08-pocock-pr-storyboard
+date: 2026-12-08
+discipline: PR demos
+status: adapted
+source: Matt Pocock Skills
+source_url: https://github.com/mattpocock/skills/pull/1422
+source_ref: 7100905
+source_path: skills/in-progress/animatic; skills/in-progress/setup-animatic
+license: MIT
+local_target: setup-pr-demos
+influence_type: structural
+summary: Repo-local configuration, visual beats and faithful code excerpts, and inspection of the render.
+local_adaptation: Use silent stills and real clips, with a written PR section as the starting point.
+rationale: Complex changes benefit from showing the decision and the resulting behavior.
+credit_note: Storyboard approach adapted from Matt Pocock's animatic draft.
+reviewer: Codex
+```
+
+```yaml
+id: 2026-12-08-pocock-pr-storyboard-voice
+date: 2026-12-08
+discipline: PR demos
+status: rejected
+source: Matt Pocock Skills
+source_url: https://github.com/mattpocock/skills/pull/1422
+source_ref: 7100905
+source_path: skills/in-progress/setup-animatic/VOICE.md; skills/in-progress/animatic/kit
+license: MIT
+local_target: setup-pr-demos
+influence_type: comparison-only
+summary: Narration, tool selection for speech, and a frame kit.
+local_adaptation: Omit those components and use existing repo tooling for optional stills.
+rationale: The user requested silent media and a small transparent setup.
+credit_note: The adoption covers the storyboard method.
+reviewer: Codex
+```
+
+```yaml
+id: 2026-12-08-max-skills-pr-recording
+date: 2026-12-08
+discipline: PR demos
+status: adapted
+source: vasinl124/max-skills
+source_url: https://github.com/vasinl124/max-skills
+source_ref: 50cfbb10ec88a6faa58c9a270c5e818a65f11b2a
+source_path: skills/pr-video/SKILL.md
+license: MIT
+local_target: setup-pr-demos
+influence_type: behavioral
+summary: Fixture-matched base and head comparisons, actor-specific capture, repeatable composition.
+local_adaptation: Reuse the repo's Playwright fixtures and screencast API, with simple FFmpeg composition.
+rationale: Repeatable comparisons and separate actor contexts make a recording meaningful.
+credit_note: Capture workflow adapted from the max-skills PR video skill.
+reviewer: Codex
+```
+
+```yaml
+id: 2026-12-08-max-skills-media-branch
+date: 2026-12-08
+discipline: PR demos
+status: rejected
+source: vasinl124/max-skills
+source_url: https://github.com/vasinl124/max-skills
+source_ref: 50cfbb10ec88a6faa58c9a270c5e818a65f11b2a
+source_path: skills/pr-video/SKILL.md
+license: MIT
+local_target: setup-pr-demos
+influence_type: comparison-only
+summary: Force-pushed Git media branches and GIF previews as default publishing.
+local_adaptation: Use native GitHub attachments or repository-accessible workflow artifacts where appropriate.
+rationale: Both options support a workflow that leaves binary recordings out of Git history.
+credit_note: The adoption covers capture and editing.
+reviewer: Codex
+```
+
+```yaml
+id: 2026-12-08-pstack-pr-state-changes
+date: 2026-12-08
+discipline: PR demos and state-change review
+status: adapted
+source: Lauren Tan's pstack and Steve Ruiz's implicit-state prompt
+source_url: https://x.com/poteto/status/2119521036660314339
+source_ref: 2026-12-08 review of cursor/plugins main
+source_path: pstack/skills/statechart/SKILL.md and pstack/skills/create-formal-verification-skill/SKILL.md
+license: MIT for pstack
+local_target: review-state-changes; setup-pr-demos
+influence_type: behavioral
+summary: Find implicit state machines, visualize the changed behavior, and verify important rules.
+local_adaptation: Use source-derived transition summaries by default. Keep existing executable checks or pstack available for consequential invariants. Add framework-neutral guidance to the target repo during setup.
+rationale: Stateful changes cross framework and service boundaries. The lightweight path works for ordinary PRs.
+credit_note: Implicit-state discovery from Steve Ruiz and the model-and-chart workflow from Lauren Tan.
+reviewer: Codex
+```
+
+```yaml
+id: 2026-12-08-pstack-blast-radius-skill
+date: 2026-12-08
+discipline: code review and PR authoring
+status: adapted
+source: pstack (cursor/plugins), Lauren Tan
+source_url: https://github.com/cursor/plugins/tree/main/pstack
+source_ref: 2776ddd2355d6d6c8747d3964600f28daf62f049
+source_path: skills/blast-radius/SKILL.md
+license: MIT
+local_target: blast-radius/SKILL.md; blast-radius/PROVENANCE.md; code-review/SKILL.md; write-pr-description/SKILL.md; README.md
+influence_type: paraphrased
+summary: A blast-radius skill: find what a change breaks beyond its diff, name the one fact it is safe because of, prove it on a five-rung ladder, and hand back risks, cleared items and the cheapest pre-merge check.
+local_adaptation: Paraphrased to about 400 words; dependencies on other pstack skills and the multi-model step removed; model-invoked so code-review and write-pr-description can reach it. Supersedes the partial copies folded into those two skills on 2026-11-08 and 2026-12-08.
+rationale: Two callers and a standalone trigger ("what could this break"); one owner beats two partial copies. Revises the November recommendation to fold the idea into code-review only.
+credit_note: Adapted from Lauren Tan's blast-radius skill (MIT).
+reviewer: Claude (Fable 5.2), with Ronald
+next_review: When upstream blast-radius changes materially
+```
