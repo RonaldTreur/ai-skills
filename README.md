@@ -12,18 +12,7 @@ Use [write-pr-description](write-pr-description/SKILL.md) to write or refresh a 
 
 ## Rex
 
-`rex/` holds everything Rex-related, so the same setup works on every machine:
-
-- `rex/skills/<name>/`: skills that drive Rex, symlinked into `~/.claude/skills/` and `~/.codex/skills/`.
-- `rex/config/init.lua`: shared Rex config (actions, key bindings), symlinked to `~/.config/rex/init.lua`.
-- `rex/config/scripts/`: Lua scripts the actions run, symlinked to `~/.config/rex/scripts`.
-- `rex/install.sh`: creates those symlinks; safe to re-run, and backs up anything it replaces.
-
-Per-machine actions and overrides go in `~/.config/rex/local.lua`, which is not in the repo. The shared `init.lua` loads it first; it can define its own actions and return a table that overrides shared settings such as `review_loop_claude` and `review_loop_codex`.
-
-On a new machine: clone this repo, run `rex/install.sh`, then `rex config check && rex config reload`.
-
-The `rex` skill itself is installed by `rex skill setup` and is not stored here.
+`rex/` holds the shared Rex config, its Lua scripts and the skills that drive Rex, so every machine can use the same setup. See [rex/README.md](rex/README.md) for the layout and install steps.
 
 - [rex-review-loop](rex/skills/rex-review-loop/SKILL.md): Claude implements and self-reviews, Codex reviews adversarially, Claude fixes (the `review_loop` action).
 
