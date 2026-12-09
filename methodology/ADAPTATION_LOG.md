@@ -1743,3 +1743,43 @@ credit_note: Adapted from Lauren Tan's blast-radius skill (MIT).
 reviewer: Claude (Fable 5.2), with Ronald
 next_review: When upstream blast-radius changes materially
 ```
+
+```yaml
+id: 2026-12-09-pstack-correct-and-writing
+date: 2026-12-09
+discipline: retro; documentation and handoff
+status: adapted
+source: pstack (cursor/plugins), Lauren Tan
+source_url: https://github.com/cursor/plugins/tree/main/pstack
+source_ref: 2776ddd2355d6d6c8747d3964600f28daf62f049
+source_path: skills/correct/SKILL.md; skills/technical-writing/SKILL.md; skills/unslop/SKILL.md
+license: MIT
+local_target: retro/SKILL.md; documentation-handoff/references/writing.md; documentation-handoff/SKILL.md; write-pr-description/SKILL.md
+influence_type: paraphrased
+summary: The enforcement ladder for repeated mistakes enters retro's proposals; a compact writing standard becomes a reference under documentation-handoff that the PR description skill also follows.
+local_adaptation: No new skill for either. retro proposes at a named level and says how a check will be shown failing once approved. The writing reference is under 400 words; no-op rules removed after review.
+rationale: Tier 1 items 4 and 5 of the pstack review.
+credit_note: Adapted from Lauren Tan's correct, technical-writing and unslop skills (MIT).
+reviewer: Claude (Fable 5.2), with Ronald
+next_review: None
+```
+
+```yaml
+id: 2026-12-09-audit-frontmatter-check
+date: 2026-12-09
+discipline: skill meta
+status: adopted
+source: local (incident of 2026-11-05 and review pass of 2026-12-09)
+source_url: none
+source_ref: none
+source_path: skill-review/scripts/audit-skills.rb
+license: repository-local
+local_target: skill-review/scripts/audit-skills.rb; skill-review/SKILL.md
+influence_type: behavioral
+summary: The audit script reports frontmatter problems (missing block, missing name or description, name differing from folder, missing root) and exits non-zero on them. Its line parser, which had only ever read the last frontmatter line, is fixed, so description lengths and overlap are now measured for every skill.
+local_adaptation: Block-scalar descriptions are reported but do not fail the run.
+rationale: A bulk edit removed a closing frontmatter delimiter in November and the audit did not notice.
+credit_note: None.
+reviewer: Claude (Fable 5.2), with Ronald
+next_review: None
+```

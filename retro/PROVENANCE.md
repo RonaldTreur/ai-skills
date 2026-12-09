@@ -82,3 +82,9 @@ Trimmed per `methodology/disciplines/skill-review-pass-2026-11.md`: rules
 stated once, environment facts the agent can look up removed, branch-only
 material moved behind gated references, harness-specific names removed. The
 findings and the fixes applied are listed there per skill.
+
+## pstack `correct` (2026-12-09)
+
+- Source: <https://github.com/cursor/plugins/tree/main/pstack>, `skills/correct/SKILL.md`, ref `2776ddd2355d6d6c8747d3964600f28daf62f049`, MIT, Lauren Tan.
+- Taken: fix a repeated mistake at the highest level that works (architecture, types, a lint or CI check whose error names the fix, a test, a written rule last); a table pairing each rule with what enforces it; a check proven against the real past mistake.
+- Adapted: folded into step 3, step 4 and "Where changes land" as proposal content, since this skill proposes and does not apply. Mining history for mistake classes and fixing them in one run were not taken.
