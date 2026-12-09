@@ -10,6 +10,12 @@ Use [blast-radius](blast-radius/SKILL.md) to find what a change could break beyo
 
 Use [write-pr-description](write-pr-description/SKILL.md) to write or refresh a concise PR briefing from the issue, finished diff, and verification results.
 
+## Rex
+
+`rex/` holds the shared Rex config, its Lua scripts and the skills that drive Rex, so every machine can use the same setup. See [rex/README.md](rex/README.md) for the layout and install steps.
+
+- [rex-review-loop](rex/skills/rex-review-loop/SKILL.md): Claude implements and self-reviews, Codex reviews adversarially, Claude fixes (the `review_loop` action).
+
 ## What is a Skill?
 
 Skills are modular, filesystem-based capabilities for agents. A Skill packages metadata and instructions in `SKILL.md` and can include optional resources like scripts, templates, or references. Skills load on demand (progressive disclosure) so only the relevant content is pulled into context when a request matches the Skill's description.

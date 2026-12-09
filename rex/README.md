@@ -1,0 +1,82 @@
+# Rex
+
+Shared Rex setup: config, the Lua scripts its actions run, and the skills that drive Rex from Claude Code and Codex. Keeping them here lets every machine use the same setup.
+
+## Layout
+
+```text
+rex/
+  config/init.lua      shared actions and key bindings  -> ~/.config/rex/init.lua
+  config/scripts/      Lua scripts the actions run      -> ~/.config/rex/scripts
+  skills/<name>/       skills that drive Rex            -> ~/.claude/skills/<name>, ~/.codex/skills/<name>
+  install.sh           creates the symlinks above
+```
+
+Not in the repo:
+
+- `~/.config/rex/local.lua`: actions and settings for one machine only (see below).
+- The `rex` skill itself, which `rex skill setup` installs and keeps up to date.
+
+## Install on a machine
+
+1. Install Rex, then let it set up its own skill and hooks for the agents:
+
+   ```sh
+   rex skill setup
+   ```
+
+2. Clone this repo to `~/Development/ai-skills` (the path the agent instructions use) and run the installer:
+
+   ```sh
+   git clone https://github.com/RonaldTreur/ai-skills.git ~/Development/ai-skills
+   ~/Development/ai-skills/rex/install.sh
+   ```
+
+   It links `init.lua`, `scripts/` and every skill in `skills/`. If something is already at one of those paths, it is moved to `<name>.bak.<timestamp>` first. Skill folders are only linked for agents whose skills folder exists (`~/.claude/skills`, `~/.codex/skills`). Running it again is safe: links that are already right are left alone.
+
+3. Optionally create `~/.config/rex/local.lua` for this machine (see below).
+
+4. Check the config and load it:
+
+   ```sh
+   rex config check
+   rex config reload
+   rex actions | grep review_loop
+   ```
+
+The symlinks point into the working copy, so whatever branch is checked out is what Rex runs. Don't check out a branch without `rex/` while Rex is using it.
+
+## Machine-specific config: `local.lua`
+
+The shared `init.lua` runs `~/.config/rex/local.lua` first, if it exists. Use it for anything that only works on one machine, such as actions for locally installed apps. It can also return a table that overrides shared settings:
+
+```lua
+-- ~/.config/rex/local.lua
+rex.action{
+  name  = "my_local_action",
+  title = "Something only this machine has",
+  run   = function(ctx, args) --[[ ... ]] end,
+}
+
+return {
+  review_loop_claude = "claude --model claude-opus-5-5 --effort high",
+  review_loop_codex  = "codex -m gpt-6.2-sol -c model_reasoning_effort=high",
+}
+```
+
+Settings you can override:
+
+| Key | Used for |
+| --- | --- |
+| `review_loop_claude` | Command for a new `loop-claude` pane in the review loop |
+| `review_loop_codex` | Command for a new `loop-codex` pane in the review loop |
+
+## Adding things
+
+- **A skill:** create `skills/<name>/SKILL.md`, run `install.sh`, and list it below.
+- **An action:** add it to `config/init.lua` if every machine should have it, otherwise to `local.lua`. Then run `rex config check && rex config reload`.
+- **A script:** put it in `config/scripts/` and refer to it as `~/.config/rex/scripts/<file>.lua`, so the path works on every machine.
+
+## Skills
+
+- [rex-review-loop](skills/rex-review-loop/SKILL.md): Claude implements and self-reviews, Codex reviews adversarially, Claude fixes (the `review_loop` action, `shift+cmd+r`).
