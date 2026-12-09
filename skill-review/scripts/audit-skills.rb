@@ -41,16 +41,16 @@ end
 
 def read_frontmatter(file)
   text = File.read(file)
-  match = text.match(/\A---\n(.*?)\n---\n/m)
-  return [{}, text] unless match
+  match = text.match(/\A---\r?\n(.*?)\r?\n---\r?\n/m)
+  return [nil, text] unless match
 
   data = {}
   match[1].each_line do |line|
-    next unless line =~ /\A([A-Za-z0-9_-]+):\s*(.*)\z/
+    next unless line.chomp =~ /\A([A-Za-z0-9_-]+):\s*(.*)\z/
 
     key = Regexp.last_match(1)
     value = Regexp.last_match(2).strip
-    value = value[1...-1] if value.start_with?('"') && value.end_with?('"')
+    value = value[1...-1] if value.length >= 2 && ((value.start_with?('"') && value.end_with?('"')) || (value.start_with?("'") && value.end_with?("'")))
     data[key] = value
   end
   [data, text[(match[0].length)..] || ""]
@@ -85,12 +85,28 @@ def sections(body)
 end
 
 roots = options[:roots].map { |root| File.expand_path(expand(root)) }.select { |root| Dir.exist?(root) }.uniq
+missing_roots = options[:roots].reject { |root| Dir.exist?(File.expand_path(expand(root))) }
 
 skills = []
 roots.each do |root|
   Dir.glob(File.join(root, "**", "SKILL.md")).sort.each do |file|
     data, body = read_frontmatter(file)
-    name = (data["name"] || File.basename(File.dirname(file))).strip
+    folder = File.basename(File.dirname(file))
+    problems = []
+    if data.nil?
+      problems << "no frontmatter block (opening or closing --- missing)"
+      data = {}
+    else
+      if data["description"].to_s.match?(/\A[>|][+-]?\z/)
+        problems << "description is a block scalar; its length and overlap are not measured"
+      end
+      problems << "no name" if data["name"].to_s.strip.empty?
+      problems << "no description" if data["description"].to_s.strip.empty?
+      if !data["name"].to_s.strip.empty? && data["name"].strip != folder
+        problems << "name '#{data["name"].strip}' differs from folder '#{folder}'"
+      end
+    end
+    name = (data["name"] || folder).strip
     description = (data["description"] || "").strip
     rel = file.sub("#{home}/", "~/")
     skills << {
@@ -98,6 +114,7 @@ roots.each do |root|
       file: file,
       display_file: rel,
       name: name,
+      problems: problems,
       description: description,
       description_length: description.each_char.count,
       body_lines: body.lines.count,
@@ -115,6 +132,17 @@ puts
 puts "- Roots checked: #{roots.length}"
 roots.each { |root| puts "  - #{root.sub("#{home}/", "~/")}" }
 puts "- Skills found: #{skills.length}"
+puts
+
+broken = skills.reject { |skill| skill[:problems].empty? }
+missing_roots.each { |root| puts "- Root not found: #{root}" }
+puts if missing_roots.any?
+puts "## Frontmatter Problems"
+if broken.empty?
+  puts "- None."
+else
+  broken.each { |skill| puts "- #{skill[:display_file]}: #{skill[:problems].join("; ")}" }
+end
 puts
 
 puts "## Skills By Root"
@@ -274,3 +302,7 @@ if deprecated.empty?
 else
   deprecated.each { |skill| puts "- #{skill[:name]} (#{skill[:display_file]})" }
 end
+
+# A block-scalar description is reported but does not fail the run: it is valid, only unmeasured.
+failing = broken.reject { |skill| skill[:problems].all? { |problem| problem.start_with?("description is a block scalar") } }
+exit 1 if !failing.empty? || !missing_roots.empty? || skills.empty?

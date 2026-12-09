@@ -20,13 +20,13 @@ A retrospective proposes changes to the **environment** the agent works in, so t
    - **Tool economy.** An expensive or token-heavy tool call, CLI or MCP that a cheaper path replaces.
    - **Information access.** Something the agent needed and could not reach: logs, a service, a dashboard. Propose read-only access.
    - **Skills.** A skill that fired wrongly, failed to fire, or carried dead weight. Route the change through [[skill-review]].
-3. Assign system defects to the system, not the person running it. Prefer one systemic fix over several prompt patches.
-4. Present at most five proposals in order of severity, each with the change, the evidence line that justifies it, and its failure mode. Fail closed: anything touching credentials, auth, releases, deployments, destructive operations or files outside the repo is a proposal that needs explicit approval, never an action.
+3. Assign system defects to the system, not the person running it. For a mistake that happened twice, propose the fix at the highest level that works: remove it with architecture (one owner per state, one way per task, internals that cannot be imported); then a type that makes the bad state unwritable; then a lint or CI check whose error names what to use instead; then a test; a written rule last, and only for a judgment call, since nothing fails when it is skipped. Say why each higher level did not work.
+4. Present at most five proposals in order of severity, each with the change, the level it lands at, the evidence line that justifies it, and its failure mode. Each proposed check says how it will be shown failing on the real past mistake once approved. Fail closed: anything touching credentials, auth, releases, deployments, destructive operations or files outside the repo is a proposal that needs explicit approval, never an action.
 
 ## Where changes land
 
 - Repo and global agent instructions: pointers only; they load every turn.
 - Checks: the repo's linter, hooks or CI, in that order of cheapness.
-- Review rules: wherever [[code-review]] reads them in this repo.
+- Review rules: wherever [[code-review]] reads them in this repo, in a table that pairs each rule with what enforces it; drop a rule once its mistake can no longer happen.
 - Docs: reference files reached by a pointer.
 - Skills: for material the agent must reach on its own, or for commands a person types. Follow [[skill-review]].

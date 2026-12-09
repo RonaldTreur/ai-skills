@@ -178,6 +178,9 @@ requiring the implementer to infer scope from broad planning docs:
 
 ## Documentation Quality
 
+Read `references/writing.md` when writing or reviewing prose a person will
+read: a README, an RFC, an ADR, release notes, a PR or commit message.
+
 Good handoff docs are:
 
 - current

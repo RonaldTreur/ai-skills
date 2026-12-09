@@ -176,3 +176,8 @@ against a real journey machine before the skill text changes.
   review-output template gained an Evidence line per finding; the
   boundary-parse sentence lives once; the back-link list left the principles
   file. Verdicts after fixes: PASS for every file.
+
+## 8. Later slices
+
+- 2026-12-08: `write-pr-description` closed the PR briefing item; `blast-radius` became its own skill.
+- 2026-12-09: `correct`'s enforcement ladder folded into `retro`; the writing standard landed as `documentation-handoff/references/writing.md`. All six Tier 1 items are now applied.

@@ -112,3 +112,9 @@ Local adaptation:
 
 - `methodology/disciplines/documentation-and-handoff.md`
 - `methodology/ADAPTATION_LOG.md`
+
+## pstack `technical-writing` and `unslop` (2026-12-09)
+
+- Source: <https://github.com/cursor/plugins/tree/main/pstack>, `skills/technical-writing/SKILL.md` and `skills/unslop/SKILL.md`, ref `2776ddd2355d6d6c8747d3964600f28daf62f049`, MIT, Lauren Tan. Those skills in turn draw on Diátaxis, the Google developer documentation style guide, Simplified Technical English and Global English.
+- Taken: pick one of four modes first; sentence rules (one instruction per sentence, condition before step, keep articles, one word per action); a catalogue of patterns to cut.
+- Adapted: paraphrased from about 2,400 words to under 400 in `references/writing.md`, read only when writing prose for a person. Rules a current model follows unprompted were left out after a review pass.

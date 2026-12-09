@@ -5,7 +5,7 @@ description: Write or refresh a concise pull request title and description when 
 
 # Write a PR description
 
-Write a one-minute briefing for a reviewer. Follow the repo's PR template, title convention, and disclosure requirements. Fit the content below into existing sections. For a small fix, an opener and one evidence bullet may be enough.
+Write a one-minute briefing for a reviewer, in the sentence style of `references/writing.md` under [[documentation-handoff]]. Follow the repo's PR template, title convention, and disclosure requirements. Fit the content below into existing sections. For a small fix, an opener and one evidence bullet may be enough.
 
 ## Gather the facts
 

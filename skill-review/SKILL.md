@@ -27,7 +27,7 @@ Every line spends one of two loads. **Context load** is paid every turn by anyth
 
 ## Library audit
 
-Run the read-only inventory before touching anything:
+Run the read-only inventory before touching anything, and again after any bulk edit; it exits non-zero when a skill's frontmatter is broken, which can hide that skill from every harness:
 
 ```bash
 ruby <this skill's folder>/scripts/audit-skills.rb --root <skill root> [--root <another root>]
