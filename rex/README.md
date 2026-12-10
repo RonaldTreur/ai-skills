@@ -8,7 +8,7 @@ Shared Rex setup: config, the Lua scripts its actions run, and the skills that d
 rex/
   config/init.lua      shared actions and key bindings  -> ~/.config/rex/init.lua
   config/scripts/      Lua scripts the actions run      -> ~/.config/rex/scripts
-  skills/<name>/       skills that drive Rex            -> ~/.claude/skills/<name>, ~/.codex/skills/<name>
+  skills/<name>/       skills that drive Rex            -> ~/.claude/skills/<name>, ~/.agents/skills/<name>, ~/.codex/skills/<name>
   install.sh           creates the symlinks above
 ```
 
@@ -25,14 +25,14 @@ Not in the repo:
    rex skill setup
    ```
 
-2. Clone this repo to `~/Development/ai-skills` (the path the agent instructions use) and run the installer:
+2. Clone this repo (any path works; the installer links to wherever it lives) and run the installer:
 
    ```sh
-   git clone https://github.com/RonaldTreur/ai-skills.git ~/Development/ai-skills
-   ~/Development/ai-skills/rex/install.sh
+   git clone https://github.com/RonaldTreur/ai-skills.git ~/Development/skills
+   ~/Development/skills/rex/install.sh
    ```
 
-   It links `init.lua`, `scripts/` and every skill in `skills/`. If something is already at one of those paths, it is moved to `<name>.bak.<timestamp>` first. Skill folders are only linked for agents whose skills folder exists (`~/.claude/skills`, `~/.codex/skills`). Running it again is safe: links that are already right are left alone.
+   It links `init.lua`, `scripts/` and every skill in `skills/`. If something is already at one of those paths, it is moved to `<name>.bak.<timestamp>` first. Skill folders are only linked for agents whose skills folder exists (`~/.claude/skills`, `~/.agents/skills`, `~/.codex/skills`), and never into a skills folder that is itself a link to this repo. Running it again is safe: links that are already right are left alone.
 
 3. Optionally create `~/.config/rex/local.lua` for this machine (see below).
 

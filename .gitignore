@@ -46,3 +46,6 @@ use-lucide-icons
 .system/skill-installer/scripts/install-skill-from-github.py
 .system/skill-installer/scripts/list-skills.py
 .system/skill-installer/SKILL.md
+
+# Codex system skills (~/.codex/skills links to this repo)
+.system/

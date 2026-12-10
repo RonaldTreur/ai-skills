@@ -5,7 +5,8 @@
 #   ~/.config/rex/init.lua   -> rex/config/init.lua
 #   ~/.config/rex/scripts    -> rex/config/scripts
 #   ~/.claude/skills/<name>  -> rex/skills/<name>   (if ~/.claude/skills exists)
-#   ~/.codex/skills/<name>   -> rex/skills/<name>   (if ~/.codex/skills exists)
+#   ~/.agents/skills/<name>  -> rex/skills/<name>   (if ~/.agents/skills exists; Codex reads it)
+#   ~/.codex/skills/<name>   -> rex/skills/<name>   (if ~/.codex/skills exists and isn't a link to this repo)
 #
 # Machine-specific actions and overrides go in ~/.config/rex/local.lua, which this script never touches.
 # Afterwards run: rex config check && rex config reload
@@ -33,9 +34,16 @@ mkdir -p "$CONFIG_DIR"
 link "$REX_DIR/config/init.lua" "$CONFIG_DIR/init.lua"
 link "$REX_DIR/config/scripts" "$CONFIG_DIR/scripts"
 
-for skills_dir in "$HOME/.claude/skills" "$HOME/.codex/skills"; do
+REPO_DIR="$(cd "$REX_DIR/.." && pwd -P)"
+
+for skills_dir in "$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.codex/skills"; do
   if [ ! -d "$skills_dir" ]; then
     echo "skip     $skills_dir (not found)"
+    continue
+  fi
+  # A skills folder that is itself a link to this repo would get links written into the working copy.
+  if [ "$(cd "$skills_dir" && pwd -P)" = "$REPO_DIR" ]; then
+    echo "skip     $skills_dir (points into this repo)"
     continue
   fi
   for skill in "$REX_DIR"/skills/*/; do
