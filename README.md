@@ -19,7 +19,7 @@ git clone https://github.com/RonaldTreur/ai-skills.git ~/Development/skills
 ~/Development/skills/sync-skills.sh
 ```
 
-The links point into the working copy, so a `git pull` updates the skills in place. Run `sync-skills.sh` again after skills are added or removed: it links new ones (including `rex/skills/*`), prunes links to deleted ones, and never touches skill folders that aren't links. For Codex, link `~/.codex/skills` to the repo. For the Rex config, see [rex/README.md](rex/README.md).
+The links point into the working copy, so a `git pull` updates the skills in place. Run `sync-skills.sh` again after skills are added or removed: it links new ones (including `rex/skills/*`), prunes links to deleted ones, and leaves real folders and other tools' links alone. `tests/installers.test.sh` covers it and `rex/install.sh`, and CI runs it on Linux and macOS. For Codex, link `~/.codex/skills` to the repo. For the Rex config, see [rex/README.md](rex/README.md).
 
 ## Rex
 
