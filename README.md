@@ -10,6 +10,17 @@ Use [blast-radius](blast-radius/SKILL.md) to find what a change could break beyo
 
 Use [write-pr-description](write-pr-description/SKILL.md) to write or refresh a concise PR briefing from the issue, finished diff, and verification results.
 
+## Install on a machine
+
+Clone this repo anywhere and link its skills into Claude Code:
+
+```sh
+git clone https://github.com/RonaldTreur/ai-skills.git ~/Development/skills
+~/Development/skills/sync-skills.sh
+```
+
+The links point into the working copy, so a `git pull` updates the skills in place. Run `sync-skills.sh` again after skills are added or removed: it links new ones (including `rex/skills/*`), prunes links to deleted ones, and leaves real folders and other tools' links alone. `tests/installers.test.sh` covers it and `rex/install.sh`, and CI runs it on Linux and macOS. For Codex, link `~/.codex/skills` to the repo. For the Rex config, see [rex/README.md](rex/README.md).
+
 ## Rex
 
 `rex/` holds the shared Rex config, its Lua scripts and the skills that drive Rex, so every machine can use the same setup. See [rex/README.md](rex/README.md) for the layout and install steps.
