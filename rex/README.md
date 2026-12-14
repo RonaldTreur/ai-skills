@@ -8,6 +8,7 @@ Shared Rex setup: config, the Lua scripts its actions run, and the skills that d
 rex/
   config/init.lua      shared actions and key bindings  -> ~/.config/rex/init.lua
   config/scripts/      Lua scripts the actions run      -> ~/.config/rex/scripts
+  config/scripts/lib/  code the scripts share (agent panes, the review steps)
   skills/<name>/       skills that drive Rex            -> ~/.claude/skills/<name>, ~/.agents/skills/<name>, ~/.codex/skills/<name>
   install.sh           creates the symlinks above
 ```
@@ -68,8 +69,12 @@ Settings you can override:
 
 | Key | Used for |
 | --- | --- |
-| `review_loop_claude` | Command for a new `loop-claude` pane in the review loop |
-| `review_loop_codex` | Command for a new `loop-codex` pane in the review loop |
+| `review_loop_claude` | Command for a new `loop-claude` pane in the review loop, and for Claude in the issue queue |
+| `review_loop_codex` | Command for a new `loop-codex` pane in the review loop, and for Codex in the issue queue |
+| `brainstorm_loop_claude` | Command for a new `brainstorm-claude` pane in the brainstorm loop |
+| `brainstorm_loop_codex` | Command for a new `brainstorm-codex` pane in the brainstorm loop |
+
+Keep `-c check_for_update_on_startup=false` in any Codex command you override: otherwise Codex can open with an update menu that swallows the loop's first instruction.
 
 ## Adding things
 
@@ -79,4 +84,6 @@ Settings you can override:
 
 ## Skills
 
-- [rex-review-loop](skills/rex-review-loop/SKILL.md): Claude implements and self-reviews, Codex reviews adversarially, Claude fixes (the `review_loop` action, `shift+cmd+r`).
+- [rex-review-loop](skills/rex-review-loop/SKILL.md): Claude implements and self-reviews, Codex reviews adversarially, Claude fixes; Claude can resume an earlier session (the `review_loop` action, `shift+cmd+r`).
+- [rex-issue-queue](skills/rex-issue-queue/SKILL.md): works through a repo's open GitHub issues one by one, each in a fresh worktree: the review loop, a PR, CI, and a merge when both are clean; then cleanup and the next issue (the `issue_queue` action, `shift+cmd+i`).
+- [rex-brainstorm-loop](skills/rex-brainstorm-loop/SKILL.md): Claude and Codex each work out an approach to an idea (or improvements to an existing plan, with `plan=`) in parallel, swap and polish, then debate every difference for up to 5 rounds; Claude presents the result and where Codex still disagrees, as a page in a terminal-browser pane. Paths in the idea become context to read (the `brainstorm_loop` action, `shift+cmd+b`).

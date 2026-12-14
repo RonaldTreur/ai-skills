@@ -26,6 +26,8 @@ The links point into the working copy, so a `git pull` updates the skills in pla
 `rex/` holds the shared Rex config, its Lua scripts and the skills that drive Rex, so every machine can use the same setup. See [rex/README.md](rex/README.md) for the layout and install steps.
 
 - [rex-review-loop](rex/skills/rex-review-loop/SKILL.md): Claude implements and self-reviews, Codex reviews adversarially, Claude fixes (the `review_loop` action).
+- [rex-issue-queue](rex/skills/rex-issue-queue/SKILL.md): implements, reviews and merges a repo's open GitHub issues one by one, each in a fresh worktree (the `issue_queue` action).
+- [rex-brainstorm-loop](rex/skills/rex-brainstorm-loop/SKILL.md): Claude and Codex each work out an approach (or improve an existing plan), swap and polish, then debate the differences; Claude presents the result and Codex's remaining disagreements (the `brainstorm_loop` action).
 
 ## What is a Skill?
 

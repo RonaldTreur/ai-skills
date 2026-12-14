@@ -2,5 +2,6 @@ using-nucleo-svg-icons
 use-lucide-icons
 .DS_Store
 
-# Codex system skills (~/.codex/skills links to this repo)
+# Skills other tools install for Codex (~/.codex/skills links to this repo)
 .system/
+/terminal-browser
