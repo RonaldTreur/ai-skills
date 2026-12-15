@@ -1,0 +1,226 @@
+-- lib/agents.lua — what the loop scripts share: logging and Rex status, files and commands,
+-- and driving Claude/Codex TUI panes. Load it with the script's app name:
+--
+--   local L = dofile(SCRIPTS .. "/lib/agents.lua")("review-loop")
+
+local TERMINAL = "com.superlogical.terminal"
+local SHELL = "com.superlogical.terminal.shell"
+
+return function(app)
+  local L = { TERMINAL = TERMINAL, SHELL = SHELL }
+
+  local B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+  local function b64(s)
+    return ((s:gsub(".", function(c)
+      local r, byte = "", c:byte()
+      for i = 8, 1, -1 do r = r .. (byte % 2 ^ i - byte % 2 ^ (i - 1) > 0 and "1" or "0") end
+      return r
+    end) .. "0000"):gsub("%d%d%d?%d?%d?%d?", function(x)
+      if #x < 6 then return "" end
+      local c = 0
+      for i = 1, 6 do c = c + (x:sub(i, i) == "1" and 2 ^ (6 - i) or 0) end
+      return B64:sub(c + 1, c + 1)
+    end) .. ({ "", "==", "=" })[#s % 3 + 1])
+  end
+
+  -- Report our own state to Rex (Program Status Protocol) and log a line.
+  function L.status(state, msg)
+    io.write(string.format("\27]7501;state=%s:app=%s:msg=%s\27\\", state, app, b64(msg)))
+    print(os.date("%H:%M:%S") .. "  " .. msg)
+    io.flush()
+  end
+
+  function L.fail(msg)
+    L.status("error", msg)
+    error(msg, 0)
+  end
+
+  -- ------------------------------------------------------------ files, commands --
+
+  function L.exists(path)
+    local f = io.open(path, "r")
+    if f then f:close() return true end
+    return false
+  end
+
+  function L.read(path)
+    local f = io.open(path, "r")
+    if not f then return nil end
+    local s = f:read("*a")
+    f:close()
+    return s
+  end
+
+  function L.write(path, s)
+    local f = assert(io.open(path, "w"))
+    f:write(s)
+    f:close()
+  end
+
+  -- Agents need the PATH of an interactive shell: tools like nvm are set up in ~/.zshrc, which
+  -- neither `sh -c` nor a plain login shell reads. Running the agent *inside* an interactive shell
+  -- isn't safe (oh-my-zsh may prompt to update and swallow the first instruction), so ask that shell
+  -- for its PATH once, without a terminal, and start the agents directly with it.
+  local agent_path
+  function L.agent_path()
+    if not agent_path then
+      local r = rex.exec({ "/usr/bin/env", "DISABLE_AUTO_UPDATE=true", os.getenv("SHELL") or "/bin/zsh", "-lic",
+        'printf "%s" "__PATH__${PATH}__END__"' }, { timeout = 30 })
+      agent_path = r and r.stdout and r.stdout:match("__PATH__(.-)__END__") or os.getenv("PATH")
+    end
+    return agent_path
+  end
+
+  -- Run a command (with the agents' PATH, so gh and friends are found). Returns ok, stdout, stderr.
+  function L.sh(argv, cwd, timeout)
+    local full = { "/usr/bin/env", "PATH=" .. L.agent_path() }
+    for _, a in ipairs(argv) do full[#full + 1] = a end
+    local r, err = rex.exec(full, { cwd = cwd, timeout = timeout or 30 })
+    if r == nil then L.fail(err) end
+    return r.ok, (r.stdout or ""):gsub("%s+$", ""), (r.stderr or ""):gsub("%s+$", "")
+  end
+
+  -- Like sh, but a failure stops the script.
+  function L.must(argv, cwd, timeout)
+    local ok, out, err = L.sh(argv, cwd, timeout)
+    if not ok then L.fail(table.concat(argv, " ") .. ": " .. (err ~= "" and err or out)) end
+    return out
+  end
+
+  -- Keep run folders out of git without touching .gitignore (info/exclude covers every worktree).
+  function L.exclude_run_dirs(repo)
+    local _, gitdir = L.sh({ "git", "rev-parse", "--git-common-dir" }, repo)
+    if gitdir:sub(1, 1) ~= "/" then gitdir = repo .. "/" .. gitdir end
+    local excl = gitdir .. "/info/exclude"
+    if not ("\n" .. (L.read(excl) or "")):find("\n%.rex%-loop/") then
+      local f = io.open(excl, "a")
+      if f then f:write("\n.rex-loop/\n") f:close() end
+    end
+  end
+
+  -- ---------------------------------------------------------------------- panes --
+
+  function L.agent_block(cmd, label, cwd)
+    return rex.layout.block{
+      flavor = SHELL,
+      label = label,
+      options = { command = { "/usr/bin/env", "PATH=" .. L.agent_path(), "sh", "-c", "exec " .. cmd }, cwd = cwd },
+    }
+  end
+
+  function L.find_block(label)
+    local res = rex.session.list_blocks{}
+    for _, b in ipairs(res and res.blocks or {}) do
+      if b.label == label and b.placement == "placed" then return b.block_id end
+    end
+  end
+
+  function L.close_block(id)
+    local sid = type(rex.session_id) == "function" and rex.session_id() or rex.session_id
+    local _, err = rex.call("block.close", { block_id = id, session_id = sid })
+    return err == nil, err
+  end
+
+  -- An agent: { id, name, started }. `started` means we launched it and must wait for it to boot.
+  function L.agent(id, name, started) return { id = id, name = name, started = started } end
+
+  -- rex.block(...) handles aren't callable in Rex 1.0.1, so call block methods directly.
+  local function bcall(b, method, args)
+    args = args or {}
+    args.block_id = b.id
+    return rex.block.call(TERMINAL, method, args)
+  end
+  L.bcall = bcall
+
+  function L.screen(b)
+    local r = bcall(b, "format", { area = { from = { tag = "active", x = 0, y = 0 } } })
+    return r and r.content or ""
+  end
+
+  -- Fail fast, with the agent's last words, if its process has exited (e.g. command not found)
+  -- or its pane is gone (a pane whose program exits may close with it).
+  function L.check_alive(b)
+    local pr, err = bcall(b, "process")
+    if pr == nil and err then L.fail(b.name .. "'s pane is gone (" .. tostring(err) .. ")") end
+    if pr and pr.last_exit then
+      local last = L.screen(b):gsub("%s+$", ""):match("([^\n]*)$") or ""
+      L.fail(string.format("%s exited (code %s): %s", b.name, tostring(pr.last_exit.exit_code), last))
+    end
+  end
+
+  -- Startup questions an agent asks before it takes instructions. Typing into one would answer it
+  -- (Enter on Claude's folder-trust question means "No, exit"), so a person has to.
+  local QUESTIONS = { "[Tt]rust this folder", "Do you trust", "Folder access", "Update now", "Would you like to update" }
+  local function question(s)
+    for _, q in ipairs(QUESTIONS) do if s:find(q) then return q end end
+  end
+
+  -- A freshly started TUI is "ready" once its screen has content and stops changing.
+  function L.wait_ready(b)
+    if not b.started then return end
+    L.status("working", "waiting for " .. b.name .. " to start")
+    rex.sleep(3)
+    local prev, stable, deadline, asking = nil, 0, os.time() + 90, false
+    while os.time() < deadline do
+      L.check_alive(b)
+      local s = L.screen(b)
+      if question(s) then
+        if not asking then L.status("blocked", b.name .. " asks a question at startup; answer it in its pane") end
+        asking, stable, deadline = true, 0, os.time() + 3600 -- give the person time
+      else
+        if asking then L.status("working", "waiting for " .. b.name .. " to start") asking = false end
+        if #s:gsub("%s", "") > 20 and s == prev then stable = stable + 1 else stable = 0 end
+        if stable >= 2 then return end
+      end
+      prev = s
+      rex.sleep(1.5)
+    end
+    L.fail(b.name .. " did not become ready" .. (asking and " (its startup question wasn't answered)" or " within 90s"))
+  end
+
+  function L.send(b, text)
+    -- Text first, Enter separately: a TUI may treat text+CR in one write as a paste
+    -- and not submit it.
+    local _, err = bcall(b, "write", { data = text })
+    if err then L.fail(err) end
+    rex.sleep(0.5)
+    _, err = bcall(b, "write", { data = "\r" })
+    if err then L.fail(err) end
+  end
+
+  -- Wait until every waits[i].path exists (agents may be working at once). Surfaces "blocked"
+  -- (permission prompts) from each agent. Returns the files' contents.
+  function L.wait_files(waits, timeout)
+    local deadline, blocked_before = os.time() + (timeout or 7200), {}
+    while os.time() < deadline do
+      local all = true
+      for _, w in ipairs(waits) do
+        if not L.exists(w.path) then
+          all = false
+          L.check_alive(w.agent)
+          local ps, blocked = bcall(w.agent, "program_status"), false
+          for _, rec in ipairs(ps and ps.records or {}) do
+            if rec.state == "blocked" then blocked = true end
+          end
+          if blocked and not blocked_before[w.agent] then L.status("blocked", w.agent.name .. " is waiting for you") end
+          if not blocked and blocked_before[w.agent] then L.status("working", w.agent.name .. " resumed") end
+          blocked_before[w.agent] = blocked
+        end
+      end
+      if all then
+        rex.sleep(1)
+        local out = {}
+        for i, w in ipairs(waits) do out[i] = L.read(w.path) end
+        return unpack(out) -- Rex runs Lua 5.1: no table.unpack
+      end
+      rex.sleep(3)
+    end
+    local names = {}
+    for _, w in ipairs(waits) do names[#names + 1] = w.agent.name .. " (" .. w.path .. ")" end
+    L.fail("timed out waiting for " .. table.concat(names, ", "))
+  end
+
+  function L.first_word(s) return (s or ""):match("^%s*(%u+)") end
+
+  return L
+end
