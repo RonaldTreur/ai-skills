@@ -184,7 +184,20 @@ rex.action{
       claude_cmd = settings.brainstorm_loop_claude,
       codex_cmd  = settings.brainstorm_loop_codex,
     }
-    if not params.cwd then error("can't tell which directory to run in; pass cwd=PATH", 0) end
+    -- The focused pane may not report a folder (a browser or agent pane). A full path in the plan
+    -- or the idea says where to work anyway: the script runs in that path's folder.
+    if not params.cwd then
+      local path = params.plan and params.plan:match("^%s*([~/].-)%s*$")
+        or (idea or ""):match("[~/][^%s`'\"<>]+")
+      if path then
+        path = path:gsub("[%.,;:!?%)%]]+$", ""):gsub("^~", os.getenv("HOME")):gsub("/+$", "")
+        local r = rex.exec({ "/bin/sh", "-c", 'if [ -d "$0" ]; then cd "$0"; else cd "$(dirname "$0")"; fi && pwd', path }, { timeout = 5 })
+        params.cwd = r and r.ok and r.stdout:match("^(.-)%s*$") or nil
+      end
+    end
+    if not params.cwd then
+      error("can't tell which folder to work in: give the plan or a folder as a full path (/… or ~/…), or pass cwd=PATH", 0)
+    end
 
     return run_in_tab("brainstorm", "brainstorm-loop", BRAINSTORM_LOOP, params)
   end,
