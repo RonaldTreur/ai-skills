@@ -17,11 +17,14 @@
 --   watch             keep polling for new issues when the queue is empty (default true;
 --                     with `issues` the default is false)
 --   poll              seconds between polls (default 300)
---   rounds            max Codex reviews per issue (default 2)
+--   rounds            max Codex reviews per issue (default 5)
 --   ci_fixes          attempts to fix failing CI before giving up on an issue (default 2)
 --   merge_method      squash | merge | rebase (default squash)
 --   claude_cmd, codex_cmd, step_timeout   as in the review loop
 --   dry_run=true      list the queue in order and stop
+--   resume            an issue number whose run stopped while its agents kept working: keep its
+--                     worktree and its open queue-claude/queue-codex panes, and continue from the
+--                     step that was running
 --
 -- Skipped: issues labelled `rex:blocked` or `rex:skip`, assigned to someone else, or with an open
 -- PR that closes them. When an issue can't be finished (Claude says it can't be built as written,
@@ -58,11 +61,12 @@ end
 local is_default = base == info.defaultBranchRef.name
 local me = must({ "gh", "api", "user", "-q", ".login" }, repo)
 
-local rounds = tonumber(A.rounds) or 2
+local rounds = tonumber(A.rounds) or 5
 local ci_fixes = tonumber(A.ci_fixes) or 2
 local poll = tonumber(A.poll) or 300
 local step_timeout = tonumber(A.step_timeout) or 7200
 local merge_method = A.merge_method or "squash"
+local resume = tonumber(A.resume)
 if not ({ squash = true, merge = true, rebase = true })[merge_method] then fail("merge_method: squash, merge or rebase") end
 
 local only = nil
@@ -243,22 +247,48 @@ local function work_on(issue)
   status("working", "#" .. n .. " " .. issue.title)
   label(n, "rex:working")
 
-  -- A clean worktree on a new branch from the latest base (a leftover from a stopped run is replaced).
-  must({ "git", "fetch", "origin", base }, repo, 300)
-  sh({ "git", "worktree", "remove", "--force", wt }, repo, 60)
-  sh({ "git", "branch", "-D", branch }, repo)
-  must({ "mkdir", "-p", wt_root })
-  must({ "git", "worktree", "add", "-b", branch, wt, "origin/" .. base }, repo, 120)
-  local base_sha = must({ "git", "rev-parse", "HEAD" }, wt)
-
   local rel = ".rex-loop/issue-" .. n
   local dir = wt .. "/" .. rel
+  -- resume=<n>: the run for this issue stopped while its agents kept working. Keep the worktree
+  -- and the panes, and continue from the step that was running.
+  local resuming = resume == n and L.exists(dir .. "/task.md")
+  resume = nil -- only once; a later attempt at the same issue starts clean
+  local claude, codex
+  if resuming then
+    local c, x = L.find_block("queue-claude"), L.find_block("queue-codex")
+    if not (c and x) then fail("resume: the queue-claude and queue-codex panes of #" .. n .. " are not open") end
+    claude, codex = L.agent(c, "Claude", false), L.agent(x, "Codex", false)
+    status("working", "#" .. n .. ": resuming in " .. wt)
+  else
+    -- A clean worktree on a new branch from the latest base (a leftover from a stopped run is replaced).
+    must({ "git", "fetch", "origin", base }, repo, 300)
+    sh({ "git", "worktree", "remove", "--force", wt }, repo, 60)
+    sh({ "git", "branch", "-D", branch }, repo)
+    must({ "mkdir", "-p", wt_root })
+    must({ "git", "worktree", "add", "-b", branch, wt, "origin/" .. base }, repo, 120)
+  end
+  local base_sha = must({ "git", "rev-parse", "HEAD" }, wt)
   must({ "mkdir", "-p", dir })
-  local body = must({ "gh", "issue", "view", tostring(n), "--comments" }, repo, 60)
-  L.write(dir .. "/task.md", "# GitHub issue #" .. n .. ": " .. issue.title .. "\n\n" ..
-    "Implement this issue. Its full text and comments, as `gh issue view` prints them:\n\n" .. body .. "\n")
-
-  local claude, codex = start_agents(wt)
+  -- `gh issue view --comments` prints the comments without the issue's own text, so build the
+  -- task from JSON: the text first, then each comment.
+  if not resuming then
+    local full = rex.json.decode(must({ "gh", "issue", "view", tostring(n), "--json", "body,comments" }, repo, 60))
+    local text = { "# GitHub issue #" .. n .. ": " .. issue.title, "",
+      "Implement this issue. Its text comes first, then its comments, oldest first.", "",
+      "## Issue text", "",
+      (type(full.body) == "string" and full.body ~= "") and full.body or "(no text)" }
+    local comments = type(full.comments) == "table" and full.comments or {}
+    for i, c in ipairs(comments) do
+      if i == 1 then text[#text + 1] = "" text[#text + 1] = "## Comments" end
+      local who = type(c.author) == "table" and type(c.author.login) == "string" and c.author.login or "unknown"
+      text[#text + 1] = ""
+      text[#text + 1] = "### Comment by " .. who .. ", " .. (type(c.createdAt) == "string" and c.createdAt or "")
+      text[#text + 1] = ""
+      text[#text + 1] = type(c.body) == "string" and c.body or ""
+    end
+    L.write(dir .. "/task.md", table.concat(text, "\n") .. "\n")
+    claude, codex = start_agents(wt)
+  end
   local function blocked(why, kind, number)
     comment(kind or "issue", number or n, why)
     label(n, "rex:blocked", "rex:working")
@@ -269,7 +299,7 @@ local function work_on(issue)
 
   local verdict, ran = review(L, {
     claude = claude, codex = codex, dir = dir, rel = rel, base = base_sha, rounds = rounds,
-    step_timeout = step_timeout, may_block = true,
+    step_timeout = step_timeout, may_block = true, resume = resuming,
     task_hint = "Work only on this issue; leave anything else you notice for a separate issue.",
   })
   if verdict == "BLOCKED" then

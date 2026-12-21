@@ -1,4 +1,4 @@
--- review-loop.lua — Claude implements + self-reviews, Codex reviews adversarially,
+-- review-loop.lua — Claude implements + self-reviews, Codex reviews against the task,
 -- Claude fixes, repeat (max `rounds` Codex reviews). Run from a Rex pane:
 --
 --   rex do ~/.config/rex/scripts/review-loop.lua task="Add retry to FETCH-HTML"

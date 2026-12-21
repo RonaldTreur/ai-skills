@@ -15,7 +15,7 @@ Per issue, oldest first (issues labelled `P0`–`P3` go first):
 1. A new branch `rex/issue-<n>-<slug>` from the latest base (`develop` if the repo has one), in a
    clean worktree at `<repo>-wt/issue-<n>`, labelled `rex:working`.
 2. The review loop in that worktree: Claude implements and self-reviews, Codex reviews, Claude fixes
-   (up to 2 rounds). Claude may refuse an issue that can't be built as written.
+   (up to 5 rounds). Claude may refuse an issue that can't be built as written.
 3. Claude writes the commit message and PR description; the queue commits, pushes and opens the PR
    (`Closes #<n>`). GitHub only closes issues for PRs into the default branch, so for `develop` the
    queue closes the issue itself after the merge.

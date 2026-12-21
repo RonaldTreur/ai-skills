@@ -140,7 +140,14 @@ return function(app)
   -- Fail fast, with the agent's last words, if its process has exited (e.g. command not found)
   -- or its pane is gone (a pane whose program exits may close with it).
   function L.check_alive(b)
-    local pr, err = bcall(b, "process")
+    -- On a busy machine one status request can time out while the pane is fine, so only a pane
+    -- that stays unreachable for about a minute counts as gone.
+    local pr, err
+    for attempt = 1, 6 do
+      pr, err = bcall(b, "process")
+      if pr ~= nil or not err then break end
+      if attempt < 6 then rex.sleep(10) end
+    end
     if pr == nil and err then L.fail(b.name .. "'s pane is gone (" .. tostring(err) .. ")") end
     if pr and pr.last_exit then
       local last = L.screen(b):gsub("%s+$", ""):match("([^\n]*)$") or ""
@@ -178,14 +185,33 @@ return function(app)
     L.fail(b.name .. " did not become ready" .. (asking and " (its startup question wasn't answered)" or " within 90s"))
   end
 
+  -- The last few non-empty lines of an agent's screen, which is where its input box sits.
+  function L.input_area(b)
+    local lines = {}
+    for line in (L.screen(b) .. "\n"):gmatch("(.-)\n") do
+      if line:find("%S") then lines[#lines + 1] = line end
+    end
+    return table.concat(lines, "\n", math.max(1, #lines - 5))
+  end
+
   function L.send(b, text)
     -- Text first, Enter separately: a TUI may treat text+CR in one write as a paste
     -- and not submit it.
     local _, err = bcall(b, "write", { data = text })
     if err then L.fail(err) end
-    rex.sleep(0.5)
-    _, err = bcall(b, "write", { data = "\r" })
-    if err then L.fail(err) end
+    rex.sleep(1)
+    -- A TUI can still take that Enter for a line break, which leaves the instruction in its input
+    -- box and the run waiting for an answer that never comes. So press Enter again while the text
+    -- is still there and the agent isn't working. Enter on an empty input box does nothing.
+    local start = text:sub(1, 24)
+    for attempt = 1, 4 do
+      _, err = bcall(b, "write", { data = "\r" })
+      if err then L.fail(err) end
+      rex.sleep(attempt * 2)
+      local area = L.input_area(b)
+      if not area:find(start, 1, true) or area:find("esc to interrupt", 1, true) then return end
+    end
+    L.status("working", b.name .. " may not have taken its instruction; check its pane")
   end
 
   -- Wait until every waits[i].path exists (agents may be working at once). Surfaces "blocked"
