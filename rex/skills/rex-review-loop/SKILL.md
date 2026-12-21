@@ -1,6 +1,6 @@
 ---
 name: rex-review-loop
-description: Start the Rex review loop — a Claude pane implements and self-reviews a task, a Codex pane reviews it adversarially, Claude fixes findings, up to 2 review rounds. Use when the user says /rex-review-loop, "run the review loop", or asks to have something implemented and then reviewed by Codex in Rex.
+description: Start the Rex review loop — a Claude pane implements and self-reviews a task, a Codex pane reviews it against the task, Claude fixes findings, up to 2 review rounds. Use when the user says /rex-review-loop, "run the review loop", or asks to have something implemented and then reviewed by Codex in Rex.
 ---
 
 # Review loop (Rex)
