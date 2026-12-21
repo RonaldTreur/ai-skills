@@ -28,6 +28,7 @@ This skill folder includes real implementation files. They are the only source o
     - `@bindAttribute`
   - Defines lifecycle expectations and constructor usage
   - You must not invent additional decorators or APIs
+  - Before changing this file itself, read `tests/README.md`
 
 - `examples/staratlas-profile/`
   - A real production component
@@ -161,6 +162,13 @@ However:
 - Do this pragmatically and quietly without introducing architectural changes
 
 Do not introduce reactive state systems, observers, signals, stores, or render loops.
+
+## Lifecycle Contract
+
+The comments on `BaseComponentElement` and `bindAttribute` in `base-component.ts` are the contract for load order, rendering, setup and attribute values. Two parts of it shape generated code and its usage example:
+
+- A setter method such as `setData(...)` exists only once the element is defined. Code that may run earlier waits for `customElements.whenDefined('tag-name')` before calling it. A property bound with `@bindAttribute` may be assigned earlier, because it is applied when the element connects.
+- A bound attribute written inside `render()` asks for another render, and the tenth in a row throws. Write one there only when its value has to change.
 
 ## Output Style Expectations
 
