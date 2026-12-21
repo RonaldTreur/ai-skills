@@ -27,7 +27,22 @@ When an issue can't be finished (refused, review findings left, CI keeps failing
 is labelled `rex:blocked` with a comment saying why, the PR (if any) stays open, and the queue moves
 on. Skipped: issues labelled `rex:blocked` or `rex:skip`, assigned to someone else, or with an open
 PR for them (a closing keyword such as `Closes #<n>` in its text, or the queue's own branch name).
-Anything unexpected (an agent exits, a step times out) stops the queue and keeps the worktree. With no issues left it checks for new ones every 5 minutes until the tab is closed.
+With no issues left it checks for new ones every 5 minutes until the tab is closed.
+
+The queue keeps going until no issue is left that it can start:
+
+- **Dependencies:** an issue waits while an issue it depends on is open, and starts once that one is
+  closed. Its dependencies are every `#<n>` under a heading that starts with "Dependencies",
+  "Depends on" or "Blocked by", and every `#<n>` after "depends on" or "blocked by" on a line
+  elsewhere. An issue that waits for a blocked or skipped issue is reported as still waiting when
+  the queue ends. The dry run lists these.
+- **Outages:** a command that fails because the network or GitHub can't be reached, or because the
+  key agent that signs commits is locked, is tried again until it works: for up to an hour, and a
+  commit for up to half a day. The log pane says what it waits for. Only after that does the queue stop.
+- **Other failures:** an agent that exits or a step that times out ends that issue only. It gets
+  `rex:blocked` and a comment with the error, its panes are closed, its worktree is kept, and the
+  queue takes the next issue. Two of these in a row stop the queue, because the cause is then likely
+  the setup.
 
 The queue merges on its own: starting it is the user's go-ahead for merging every PR that passes
 Codex's review and CI. Make sure that's what the user wants before starting it.

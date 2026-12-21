@@ -87,6 +87,60 @@ return function(app)
     return out
   end
 
+  -- Why a command can fail while nothing is wrong with what it was asked to do: the network or
+  -- GitHub can't be reached, or the key agent that signs commits is locked.
+  local PASSES = {
+    "could not resolve host", "couldn't resolve host", "no such host", "network is unreachable", "timed out", "timeout",
+    "connection re", "connection closed", "failed to connect", "error connecting", "dial tcp", "tls handshake",
+    "unexpected eof", "unable to access", "remote end hung up", "http 5%d%d", "bad gateway", "service unavailable",
+    "rate limit", "temporar", "failed to sign", "1password", "agent refused",
+  }
+  function L.passes(text)
+    text = (text or ""):lower()
+    for _, p in ipairs(PASSES) do if text:find(p) then return true end end
+    return false
+  end
+
+  -- Like sh, for a command that needs the network or signs a commit. While it fails for a reason
+  -- that passes (see above, or it gave no answer in time), wait and try again, for up to `patience`
+  -- seconds (default an hour). Returns ok, stdout, stderr, and true when the patience ran out.
+  function L.eventually(argv, cwd, timeout, patience)
+    local name = table.concat(argv, " ", 1, math.min(#argv, 3))
+    local deadline, pause, told = os.time() + (patience or 3600), 15, false
+    while true do
+      local full = { "/usr/bin/env", "PATH=" .. L.agent_path() }
+      for _, a in ipairs(argv) do full[#full + 1] = a end
+      local r, cant = rex.exec(full, { cwd = cwd, timeout = timeout or 30 })
+      if r == nil then L.fail(cant) end
+      local out, err = (r.stdout or ""):gsub("%s+$", ""), (r.stderr or ""):gsub("%s+$", "")
+      if r.ok then
+        if told then L.status("working", name .. " works again") end
+        return true, out, err
+      end
+      if r.timed_out and err == "" then err = "no answer within " .. (timeout or 30) .. "s" end
+      local why = err ~= "" and err or out
+      if not (r.timed_out or L.passes(why)) then return false, out, err end
+      if os.time() >= deadline then return false, out, err, true end
+      if not told then
+        L.status("blocked", name .. " fails (" .. (why:match("^[^\n]*") or "") .. "); trying again until it works")
+        told = true
+      end
+      rex.sleep(pause)
+      pause = math.min(pause * 2, 300)
+    end
+  end
+
+  -- Like must, with the waiting of `eventually`. When the patience runs out, L.gave_up is set: the
+  -- cause is the machine or the network, not the work in hand.
+  function L.must_eventually(argv, cwd, timeout, patience)
+    local ok, out, err, gave_up = L.eventually(argv, cwd, timeout, patience)
+    if not ok then
+      if gave_up then L.gave_up = true end
+      L.fail(table.concat(argv, " ") .. ": " .. (err ~= "" and err or out))
+    end
+    return out
+  end
+
   -- Keep run folders out of git without touching .gitignore (info/exclude covers every worktree).
   function L.exclude_run_dirs(repo)
     local _, gitdir = L.sh({ "git", "rev-parse", "--git-common-dir" }, repo)
