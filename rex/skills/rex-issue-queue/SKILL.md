@@ -39,6 +39,8 @@ The queue keeps going until no issue is left that it can start:
 - **Outages:** a command that fails because the network or GitHub can't be reached, or because the
   key agent that signs commits is locked, is tried again until it works: for up to an hour, and a
   commit for up to half a day. The log pane says what it waits for. Only after that does the queue stop.
+- **Quiet agents:** an agent that stops before it has written its result is reminded after ten
+  quiet minutes, twice at most. The log pane says so. After that the step times out.
 - **Other failures:** an agent that exits or a step that times out ends that issue only. It gets
   `rex:blocked` and a comment with the error, its panes are closed, its worktree is kept, and the
   queue takes the next issue. Two of these in a row stop the queue, because the cause is then likely
