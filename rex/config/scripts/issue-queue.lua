@@ -303,22 +303,30 @@ local function commit_and_push(wt, msg_file, branch)
 end
 
 -- Wait for the PR's checks. Returns "pass" (also when the repo has none), or "fail".
-local function wait_ci(pr)
+-- For a few seconds after a push GitHub still shows the PR at the commit before it, with that
+-- commit's checks. Only checks of the commit in the worktree count.
+local has_ci = {}
+local function wait_ci(pr, wt)
   status("working", "PR #" .. pr .. ": waiting for CI")
-  local deadline, seen_any, started = os.time() + step_timeout, false, os.time()
+  local head = must({ "git", "rev-parse", "HEAD" }, wt)
+  local deadline, seen_any, shown_since = os.time() + step_timeout, false, nil
   while os.time() < deadline do
-    local _, out = sh({ "gh", "pr", "checks", tostring(pr), "--json", "bucket" }, repo, 60)
-    local okj, checks = pcall(rex.json.decode, out ~= "" and out or "[]")
-    checks = okj and checks or {}
-    local pending, failed = false, false
-    for _, c in ipairs(checks) do
-      seen_any = true
-      if c.bucket == "pending" then pending = true end
-      if c.bucket == "fail" or c.bucket == "cancel" then failed = true end
+    local _, shown = sh({ "gh", "pr", "view", tostring(pr), "--json", "headRefOid", "-q", ".headRefOid" }, repo, 60)
+    if shown == head then
+      shown_since = shown_since or os.time()
+      local _, out = sh({ "gh", "pr", "checks", tostring(pr), "--json", "bucket" }, repo, 60)
+      local okj, checks = pcall(rex.json.decode, out ~= "" and out or "[]")
+      checks = okj and checks or {}
+      local pending, failed = false, false
+      for _, c in ipairs(checks) do
+        seen_any, has_ci[pr] = true, true
+        if c.bucket == "pending" then pending = true end
+        if c.bucket == "fail" or c.bucket == "cancel" then failed = true end
+      end
+      if seen_any and not pending then return failed and "fail" or "pass" end
+      -- No checks after two minutes, on a PR that never had any: the repo has no CI for this branch.
+      if not seen_any and not has_ci[pr] and os.time() - shown_since > 120 then return "pass" end
     end
-    if seen_any and not pending then return failed and "fail" or "pass" end
-    -- No checks after two minutes: the repo has no CI for this branch.
-    if not seen_any and os.time() - started > 120 then return "pass" end
     rex.sleep(30)
   end
   fail("PR #" .. pr .. ": CI did not finish within " .. step_timeout .. "s")
@@ -444,7 +452,7 @@ local function work_on(issue)
   end
 
   -- CI: on failure Claude fixes it, Codex reviews just the fix, and the result is pushed.
-  local ci = wait_ci(pr)
+  local ci = wait_ci(pr, wt)
   for attempt = 1, ci_fixes do
     if ci == "pass" then break end
     local fix_rel = rel .. "/ci-" .. attempt
@@ -464,7 +472,7 @@ local function work_on(issue)
     end
     write_messages("message-ci-" .. attempt, "commit")
     commit_and_push(wt, dir .. "/commit.txt", branch)
-    ci = wait_ci(pr)
+    ci = wait_ci(pr, wt)
   end
   if ci ~= "pass" then
     return blocked("CI still fails after " .. ci_fixes .. " fix attempt(s), so the queue left this PR for you.", "pr", pr)
