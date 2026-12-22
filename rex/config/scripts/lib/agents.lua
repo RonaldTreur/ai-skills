@@ -268,8 +268,28 @@ return function(app)
     L.status("working", b.name .. " may not have taken its instruction; check its pane")
   end
 
+  -- An agent can end its turn before it has written its file, and then nothing happens until the
+  -- step times out. A screen that stays the same for ten minutes, on an agent that isn't working
+  -- or asking for anything, is taken for that. The agent is reminded, twice at most.
+  local QUIET, REMINDERS = 600, 2
+  local function remind_if_quiet(w, blocked)
+    local now = os.time()
+    if now - (w.looked or 0) < 30 then return end
+    w.looked = now
+    local s = L.screen(w.agent)
+    if s == "" then return end
+    if s ~= w.screen or blocked then w.screen, w.quiet_since = s, now return end
+    if now - w.quiet_since < QUIET or (w.reminded or 0) >= REMINDERS then return end
+    if question(s) or L.input_area(w.agent):find("esc to interrupt", 1, true) then return end
+    w.reminded, w.quiet_since = (w.reminded or 0) + 1, now
+    L.status("working", w.agent.name .. " went quiet before finishing; reminding it")
+    L.send(w.agent, "You stopped before creating " .. w.path .. ". If you are waiting for something you started, " ..
+      "keep waiting. Otherwise continue the task you were given and finish it, and create that file as the " ..
+      "very last action, as your instructions say.")
+  end
+
   -- Wait until every waits[i].path exists (agents may be working at once). Surfaces "blocked"
-  -- (permission prompts) from each agent. Returns the files' contents.
+  -- (permission prompts) from each agent and reminds one that went quiet. Returns the files' contents.
   function L.wait_files(waits, timeout)
     local deadline, blocked_before = os.time() + (timeout or 7200), {}
     while os.time() < deadline do
@@ -285,6 +305,7 @@ return function(app)
           if blocked and not blocked_before[w.agent] then L.status("blocked", w.agent.name .. " is waiting for you") end
           if not blocked and blocked_before[w.agent] then L.status("working", w.agent.name .. " resumed") end
           blocked_before[w.agent] = blocked
+          remind_if_quiet(w, blocked)
         end
       end
       if all then
