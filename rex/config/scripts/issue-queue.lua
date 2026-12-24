@@ -27,7 +27,9 @@
 --                     step that was running
 --
 -- Skipped: issues labelled `rex:blocked` or `rex:skip`, assigned to someone else, or with an open
--- PR that closes them. When an issue can't be finished (Claude says it can't be built as written,
+-- PR that closes them. Also skipped: an issue written by someone who can't push to the repository.
+-- An issue's text and comments become the agents' task, and on a public repository anyone can
+-- write them. For the same reason a comment by such a person is left out of the task. When an issue can't be finished (Claude says it can't be built as written,
 -- review findings remain, CI keeps failing, the merge is refused) it is labelled `rex:blocked` with
 -- a comment saying why, any PR stays open, and the queue moves on.
 --
@@ -98,6 +100,28 @@ local log_dir = repo .. "/.rex-loop/queue-" .. run_id
 local PRIORITY = { P0 = 0, P1 = 1, P2 = 2, P3 = 3 }
 local attempted = {}
 
+-- Whose words may become an agent's task: the person who runs the queue, and anyone who can push
+-- to the repository. GitHub's answer is "admin" or "write" for them, and "read" or "none" for
+-- everyone else; an account it doesn't know (a deleted one, an app) gets an error. `fetch` empties
+-- the answers, so a change in who can push is seen at the next look at the queue.
+local can_push = {}
+local function login_of(author)
+  return type(author) == "table" and type(author.login) == "string" and author.login or nil
+end
+local function trusted(login)
+  if not login or login == "" then return false end
+  if login == me then return true end
+  if can_push[login] == nil then
+    local ok, out = L.eventually({ "gh", "api", "repos/" .. info.nameWithOwner .. "/collaborators/" .. login ..
+      "/permission", "-q", ".permission" }, repo, 60)
+    can_push[login] = ok and (out == "admin" or out == "write")
+  end
+  return can_push[login]
+end
+-- Open issues left alone because of who wrote them: number -> login. `told` keeps the log to one
+-- line for each.
+local outsiders, told = {}, {}
+
 local function has_label(issue, name)
   for _, l in ipairs(issue.labels or {}) do if l.name == name then return true end end
 end
@@ -153,7 +177,8 @@ end
 
 local function fetch()
   local issues = rex.json.decode(net({ "gh", "issue", "list", "--state", "open", "--limit", "500",
-    "--json", "number,title,labels,assignees,body" }, repo, 120))
+    "--json", "number,title,labels,assignees,body,author" }, repo, 120))
+  can_push, outsiders = {}, {}
   return issues, issues_with_open_prs()
 end
 
@@ -171,8 +196,13 @@ local function pick(issues, taken, finished)
       if mine and not taken[i.number] and not attempted[i.number]
         and not has_label(i, "rex:blocked") and not has_label(i, "rex:skip")
         and (not A.label or has_label(i, A.label)) then
-        by_number[i.number] = i
-        list[#list + 1] = i
+        local by = login_of(i.author)
+        if trusted(by) then
+          by_number[i.number] = i
+          list[#list + 1] = i
+        else
+          outsiders[i.number] = by or "an unknown account"
+        end
       end
     end
   end
@@ -209,6 +239,14 @@ local function waiting_text(waiting)
   return table.concat(out, ", ")
 end
 
+local function outsiders_text()
+  local ns, out = {}, {}
+  for n in pairs(outsiders) do ns[#ns + 1] = n end
+  table.sort(ns)
+  for _, n in ipairs(ns) do out[#out + 1] = "#" .. n .. " (" .. outsiders[n] .. ")" end
+  return table.concat(out, ", ")
+end
+
 if A.dry_run then
   -- The order the queue would work in when every issue gets merged.
   local issues, taken = fetch()
@@ -223,7 +261,8 @@ if A.dry_run then
   status("done", #lines .. " issues in the queue for " .. info.nameWithOwner .. " (base " .. base .. ")")
   print(table.concat(lines, "\n"))
   if #waiting > 0 then print("Waiting for an issue the queue won't close: " .. waiting_text(waiting)) end
-  return { repo = repo, base = base, queue = lines, waiting = waiting_text(waiting) }
+  if next(outsiders) then print("Skipped, written by someone who can't push to the repository: " .. outsiders_text()) end
+  return { repo = repo, base = base, queue = lines, waiting = waiting_text(waiting), outsiders = outsiders_text() }
 end
 
 must({ "mkdir", "-p", log_dir })
@@ -371,10 +410,17 @@ local function work_on(issue)
       "Implement this issue. Its text comes first, then its comments, oldest first.", "",
       "## Issue text", "",
       (type(full.body) == "string" and full.body ~= "") and full.body or "(no text)" }
-    local comments = type(full.comments) == "table" and full.comments or {}
+    local comments, left_out = {}, 0
+    for _, c in ipairs(type(full.comments) == "table" and full.comments or {}) do
+      if trusted(login_of(c.author)) then comments[#comments + 1] = c else left_out = left_out + 1 end
+    end
+    if left_out > 0 then
+      status("working", "#" .. n .. ": left out " .. left_out .. (left_out == 1 and " comment" or " comments") ..
+        " by people who can't push to this repository")
+    end
     for i, c in ipairs(comments) do
       if i == 1 then text[#text + 1] = "" text[#text + 1] = "## Comments" end
-      local who = type(c.author) == "table" and type(c.author.login) == "string" and c.author.login or "unknown"
+      local who = login_of(c.author)
       text[#text + 1] = ""
       text[#text + 1] = "### Comment by " .. who .. ", " .. (type(c.createdAt) == "string" and c.createdAt or "")
       text[#text + 1] = ""
@@ -518,6 +564,12 @@ local waiting, stopped_in_a_row = {}, 0
 while true do
   local ready
   ready, waiting = queue()
+  for n, by in pairs(outsiders) do
+    if not told[n] then
+      told[n] = true
+      status("working", "#" .. n .. " skipped: written by " .. by .. ", who can't push to this repository")
+    end
+  end
   if #ready == 0 then
     if not watch then break end
     status("working", (#waiting > 0 and "waiting: " .. waiting_text(waiting) or "no open issues to work on") ..

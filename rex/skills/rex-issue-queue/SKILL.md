@@ -27,6 +27,9 @@ When an issue can't be finished (refused, review findings left, CI keeps failing
 is labelled `rex:blocked` with a comment saying why, the PR (if any) stays open, and the queue moves
 on. Skipped: issues labelled `rex:blocked` or `rex:skip`, assigned to someone else, or with an open
 PR for them (a closing keyword such as `Closes #<n>` in its text, or the queue's own branch name).
+Also skipped: an issue written by someone who can't push to the repository, and such a person's
+comments are left out of the task. Issue text becomes the agents' task, and on a public repository
+anyone can write it. The log pane names what was skipped or left out.
 With no issues left it checks for new ones every 5 minutes until the tab is closed.
 
 The queue keeps going until no issue is left that it can start:
